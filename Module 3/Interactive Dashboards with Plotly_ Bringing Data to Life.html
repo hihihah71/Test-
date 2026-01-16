@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Dashboards with Plotly: Bringing Data to Life</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #000;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+        code {
+            background-color: #f5f5f5;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .note {
+            background-color: #e9f7fb;
+            border-left: 4px solid #4caedb;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .tip {
+            background-color: #e9fae9;
+            border-left: 4px solid #28a745;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .interactive-demo {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        .image-container {
+            text-align: center;
+            margin: 1rem 0;
+        }
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .caption {
+            font-style: italic;
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1rem 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <h1>Interactive Dashboards with Plotly: Bringing Data to Life</h1>
+    </header>
+
+    <main id="main-content" role="main">
+        <section>
+            <h2>Introduction</h2>
+            <p>Static charts tell part of the story, but interactive visualizations let your audience explore the full picture. In this tutorial, you'll learn to transform basic plots into dynamic, interactive experiences using Plotly.</p>
+            
+            <h3>Learning Objectives</h3>
+            <p>By the end of this tutorial, you'll be able to:</p>
+            <ul>
+                <li>Create basic interactive plots with Plotly Express</li>
+                <li>Add informative hover tooltips</li>
+                <li>Implement dynamic filtering</li>
+                <li>Build engaging data experiences</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>1. Creating Basic Interactive Plots with Plotly Express</h2>
+            <p>Plotly Express is a high-level interface for creating interactive visualizations with minimal code. Let's start by setting up our environment and creating our first plot.</p>
+            
+            <h3>Setting Up the Environment</h3>
+            <pre>
+import plotly.express as px
+import pandas as pd
+import plotly.io as pio
+
+# Set the renderer for the notebook
+pio.renderers.default = 'notebook'
+            </pre>
+            
+            <p>This code imports the necessary libraries:</p>
+            <ul>
+                <li><code>plotly.express</code> (as <code>px</code>) - The high-level interface for creating interactive plots</li>
+                <li><code>pandas</code> - For data manipulation</li>
+                <li><code>plotly.io</code> (as <code>pio</code>) - For controlling how plots are displayed</li>
+            </ul>
+            
+            <p>The <code>pio.renderers.default</code> setting ensures that plots will display correctly in our Jupyter notebook environment.</p>
+            
+            <h3>Loading and Preparing Our Data</h3>
+            <pre>
+# Load data
+df = pd.read_csv('employee_insights.csv')
+
+# Clean salary data
+df['salary'] = df['salary'].str.replace("$","").astype(float)
+df['salary'] = df['salary'].fillna(df['salary'].mean())
+
+# Preview the data
+df.head()
+            </pre>
+            
+            <p>We load our HR dataset and clean the salary column by:</p>
+            <ol>
+                <li>Removing dollar signs with <code>str.replace()</code></li>
+                <li>Converting to floating-point numbers with <code>astype(float)</code></li>
+                <li>Filling missing values with the mean salary</li>
+            </ol>
+            
+            <h3>Creating Our First Interactive Plot</h3>
+            <pre>
+# Create basic scatter plot
+fig = px.scatter(df,
+                x='salary',
+                y='projects_completed',
+                title='Salary vs Projects Completed')
+fig.show()
+            </pre>
+            
+ 
+            
+            <div class="interactive-demo">
+                <h4>Interactive Features:</h4>
+                <ul>
+                    <li><strong>Hover functionality:</strong> Moving your cursor over points reveals data values</li>
+                    <li><strong>Zoom:</strong> Scroll or click-and-drag to zoom in on regions of interest</li>
+                    <li><strong>Pan:</strong> Click and drag to move around the plot after zooming</li>
+                    <li><strong>Reset:</strong> Double-click to reset the view</li>
+                    <li><strong>Toolbar:</strong> Additional tools for downloading, exploring, and more</li>
+                </ul>
+            </div>
+            
+            <div class="note">
+                <p><strong>Key Point:</strong> With just a few lines of code, Plotly Express provides rich interactivity that would require significant custom development with other libraries.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>2. Adding Enhanced Interactivity</h2>
+            <p>Now let's enhance our plot by adding color coding and additional hover information.</p>
+            
+            <h3>Preparing Work Mode Data</h3>
+            <pre>
+# Clean and standardize work mode values
+df['work_mode'] = df['work_mode'].str.capitalize()
+df['work_mode'] = df['work_mode'].str.replace("Remote work", "Remote")
+            </pre>
+            
+            <p>We standardize the work mode column to ensure consistent categories for our visualization:</p>
+            <ol>
+                <li>Capitalize the first letter of each value</li>
+                <li>Standardize "Remote work" to simply "Remote"</li>
+            </ol>
+            
+            <h3>Creating an Enhanced Interactive Plot</h3>
+            <pre>
+# Enhanced version with color and hover
+fig = px.scatter(df,
+                 x='salary',
+                 y='projects_completed',
+                 color='work_mode',
+                 hover_data=['department'],
+                 title='Salary and Projects by Work Mode')
+
+fig.show()
+            </pre>
+            
+
+            
+            <p>We've added two key enhancements to our plot:</p>
+            <ul>
+                <li><strong>Color coding by work mode:</strong> The <code>color='work_mode'</code> parameter assigns different colors to Remote, Hybrid, and In-office employees</li>
+                <li><strong>Enhanced hover information:</strong> The <code>hover_data=['department']</code> parameter adds department information to the tooltip</li>
+            </ul>
+            
+            <div class="interactive-demo">
+                <h4>New Interactive Features:</h4>
+                <ul>
+                    <li><strong>Legend filtering:</strong> Click on a category in the legend to show/hide that group</li>
+                    <li>Click once to isolate a category</li>
+                    <li>Click again to remove it</li>
+                    <li>Double-click to reset</li>
+                    <li><strong>Enhanced tooltips:</strong> Hover tooltips now show department information in addition to the x and y values</li>
+                </ul>
+            </div>
+            
+            <div class="tip">
+                <p><strong>Pro Tip:</strong> Legend filtering allows users to focus on specific subsets of your data, making it easier to identify patterns or outliers within groups.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>3. Customizing the User Experience</h2>
+            <p>Let's refine our visualization with professional styling and additional information to create a better user experience.</p>
+            
+            <h3>Creating a Fully Customized Plot</h3>
+            <pre>
+# Final version with customization
+fig = px.scatter(df,
+                 x='salary',
+                 y='projects_completed',
+                 color='work_mode',
+                 hover_data=['department', 'age'],
+                 title='Exploring Salary and Projects Patterns',
+                 labels={'salary': 'Annual Salary (USD)',
+                         'projects_completed': 'Projects Completed'})
+
+# Update layout
+fig.update_layout(
+    hoverlabel=dict(bgcolor="white"),
+    title_x=0.5
+)
+
+fig.show()
+            </pre>
+    
+            
+            <p>We've made several important improvements:</p>
+            <ol>
+                <li><strong>Enhanced hover data:</strong> Added age information to the tooltips</li>
+                <li><strong>Descriptive axis labels:</strong> Used the <code>labels</code> parameter to provide clearer axis titles</li>
+                <li><strong>Improved tooltip appearance:</strong> Set white background for better readability with <code>hoverlabel=dict(bgcolor="white")</code></li>
+                <li><strong>Centered title:</strong> Used <code>title_x=0.5</code> to center the chart title</li>
+            </ol>
+            
+            <div class="note">
+                <p><strong>Design Principle:</strong> Small enhancements to interactivity and design significantly improve how users engage with your data. Focus on clear labels, intuitive interactions, and providing context through tooltips.</p>
+            </div>
+            
+            <h3>Additional Customization Options</h3>
+            <p>Plotly offers many more customization options, including:</p>
+            <ul>
+                <li><strong>Custom color scales:</strong> <code>color_discrete_sequence</code> for categorical data or <code>color_continuous_scale</code> for numerical data</li>
+                <li><strong>Size mapping:</strong> Add <code>size='column_name'</code> to represent an additional dimension</li>
+                <li><strong>Symbol mapping:</strong> Use <code>symbol='column_name'</code> to represent categories with different markers</li>
+                <li><strong>Trend lines:</strong> Add <code>trendline='ols'</code> to include a regression line</li>
+                <li><strong>Faceting:</strong> Use <code>facet_col='column_name'</code> to create multiple plots by category</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>4. Building More Complex Interactive Visualizations</h2>
+            <p>Let's explore a few more plot types to showcase Plotly's versatility.</p>
+            
+            <h3>Interactive Bar Chart</h3>
+            <pre>
+# Aggregate data by department and work mode
+dept_work_counts = df.groupby(['department', 'work_mode']).size().reset_index(name='count')
+
+# Create interactive bar chart
+fig = px.bar(dept_work_counts, 
+             x='department', 
+             y='count', 
+             color='work_mode',
+             barmode='group',
+             title='Work Mode Distribution by Department',
+             labels={'count': 'Number of Employees', 'department': 'Department'})
+
+fig.update_layout(legend_title_text='Work Mode')
+fig.show()
+            </pre>
+
+            
+            <p>This bar chart shows how work modes are distributed across departments, with several interactive features:</p>
+            <ul>
+                <li>Hover for exact counts</li>
+                <li>Click legend items to filter work modes</li>
+                <li>Double-click to isolate a specific work mode</li>
+            </ul>
+            
+            <h3>Interactive Heatmap</h3>
+            <pre>
+# Calculate average satisfaction by department and work mode
+satisfaction_matrix = df.groupby(['department', 'work_mode'])['satisfaction_score'].mean().reset_index()
+
+# Create pivot table for heatmap
+satisfaction_pivot = satisfaction_matrix.pivot(index='department', 
+                                               columns='work_mode', 
+                                               values='satisfaction_score')
+
+# Create interactive heatmap
+fig = px.imshow(satisfaction_pivot,
+                labels=dict(x="Work Mode", y="Department", color="Avg. Satisfaction"),
+                x=satisfaction_pivot.columns,
+                y=satisfaction_pivot.index,
+                color_continuous_scale="RdBu_r",
+                title="Average Satisfaction Score by Department and Work Mode")
+
+fig.update_layout(coloraxis_colorbar=dict(title="Satisfaction<br>Score"))
+fig.show()
+            </pre>
+            
+
+            
+            <p>This heatmap visualizes satisfaction patterns across both departments and work modes:</p>
+            <ul>
+                <li>Color intensity represents satisfaction levels</li>
+                <li>Hover to see exact satisfaction scores</li>
+                <li>Quickly identify which combinations have the highest/lowest satisfaction</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Best Practices for Interactive Visualizations</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Guideline</th>
+                        <th>Implementation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Provide clear context</td>
+                        <td>Use descriptive titles, axis labels, and legends</td>
+                    </tr>
+                    <tr>
+                        <td>Design for exploration</td>
+                        <td>Include relevant data in tooltips that answer potential questions</td>
+                    </tr>
+                    <tr>
+                        <td>Maintain visual clarity</td>
+                        <td>Avoid overcrowding; focus on the most important relationships</td>
+                    </tr>
+                    <tr>
+                        <td>Guide the user</td>
+                        <td>Use color and size to draw attention to key patterns</td>
+                    </tr>
+                    <tr>
+                        <td>Test your interactions</td>
+                        <td>Ensure all interactive elements work as expected and add value</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="tip">
+                <p><strong>Key Principle:</strong> Interactivity should enhance understanding, not simply add complexity. Each interactive element should help users answer specific questions or discover new insights.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Summary</h2>
+            <p>In this tutorial, we explored how to create engaging interactive visualizations using Plotly Express:</p>
+            <ul>
+                <li><strong>Creating basic interactive plots</strong> with built-in hover functionality</li>
+                <li><strong>Enhancing visualizations</strong> with color coding and additional hover data</li>
+                <li><strong>Customizing the user experience</strong> with improved tooltips and styling</li>
+                <li><strong>Building different types of interactive visualizations</strong> for various analytical needs</li>
+            </ul>
+            
+            <p>Interactive visualizations transform passive viewing into active exploration, allowing users to engage with data in meaningful ways. By implementing the techniques covered in this tutorial, you can create rich, interactive experiences that help your audience discover insights on their own terms.</p>
+            
+            <p>In your upcoming lab, you'll apply these same interactive visualization techniques to explore employee satisfaction patterns, using the same Plotly features but with different metrics.</p>
+        </section>
+    </main>
+</body>
+</html>

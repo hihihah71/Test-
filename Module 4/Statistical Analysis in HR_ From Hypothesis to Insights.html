@@ -1,0 +1,535 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistical Analysis in HR: From Hypothesis to Insights</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #000;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+        code {
+            background-color: #f5f5f5;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .note {
+            background-color: #e9f7fb;
+            border-left: 4px solid #4caedb;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .tip {
+            background-color: #e9fae9;
+            border-left: 4px solid #28a745;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .output {
+            background-color: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 0.5rem 1rem;
+            margin: 0.5rem 0 1rem 2rem;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .hypotheses {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .image-container {
+            text-align: center;
+            margin: 1rem 0;
+        }
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .caption {
+            font-style: italic;
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1rem 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <h1>Statistical Analysis in HR: From Hypothesis to Insights</h1>
+    </header>
+
+    <main id="main-content" role="main">
+        <section>
+            <h2>Introduction</h2>
+            <p>What if we could predict which departments are at risk of overtime burnout? In this tutorial, we'll use statistical analysis to answer this question, equipping you with valuable techniques for analyzing workplace patterns such as work modes and promotion factors in organizational settings.</p>
+            
+            <h3>Learning Objectives</h3>
+            <p>By the end of this tutorial, you'll be able to:</p>
+            <ul>
+                <li>Form and test hypotheses about workplace relationships</li>
+                <li>Apply statistical tests systematically</li>
+                <li>Interpret results for business decisions</li>
+                <li>Connect findings to actionable insights</li>
+            </ul>
+            
+            <p>We'll work through each step of hypothesis testing together - a method you'll use in your upcoming lab to analyze work arrangements and career advancement.</p>
+        </section>
+
+        <section>
+            <h2>1. Hypothesis Formation</h2>
+            <p>Before diving into data analysis, we need to formulate clear hypotheses based on business questions and initial observations.</p>
+            
+            <div class="hypotheses">
+                <h3>Research Question: Does department type affect overtime patterns?</h3>
+                
+                <h4>Step-by-Step Hypothesis Development:</h4>
+                <ol>
+                    <li><strong>Initial Observation:</strong>
+                        <ul>
+                            <li>Different departments seem to have varying overtime patterns</li>
+                        </ul>
+                    </li>
+                    <li><strong>Factors to Consider:</strong>
+                        <ul>
+                            <li>Department workload variations (e.g., IT might have more project deadlines)</li>
+                            <li>Staffing levels (understaffed departments might show more overtime)</li>
+                            <li>Project deadlines (seasonal patterns in different departments)</li>
+                        </ul>
+                    </li>
+                    <li><strong>Formal Hypothesis:</strong>
+                        <ul>
+                            <li><strong>Null (H<sub>0</sub>):</strong> Department type and overtime patterns are independent</li>
+                            <li><strong>Alternative (H<sub>1</sub>):</strong> There is a relationship between department type and overtime patterns</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+            
+            <div class="note">
+                <p><strong>Why This Matters:</strong> Clear hypotheses guide your analysis and prevent "fishing expeditions" in data. They help you focus on specific questions that matter to the business, like identifying departments at risk of burnout.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>2. Setting Up the Analysis Environment</h2>
+            <p>Let's set up our environment and load the data we'll need for testing our hypothesis.</p>
+            
+            <pre>
+import pandas as pd
+import numpy as np
+from scipy.stats import chi2_contingency
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Load the dataset
+df = pd.read_csv('employee_insights_cleaned.csv')
+
+# Display initial data overview
+print("Dataset Overview:")
+print(df[['department', 'overtime_hours']].head())
+print("\nNumber of employees:", len(df))
+print("\nDepartments in dataset:", df['department'].unique())
+            </pre>
+            
+            <div class="output">
+Dataset Overview:
+  department  overtime_hours
+0         IT              3.5
+1    Finance              7.2
+2         HR              5.5
+3     Finance              9.0
+4         IT              2.5
+
+Number of employees: 250
+
+Departments in dataset: ['IT' 'Finance' 'HR' 'Marketing' 'Operations']
+            </div>
+            
+            <p>In this setup, we're using:</p>
+            <ul>
+                <li><strong>pandas</strong> for data manipulation and analysis</li>
+                <li><strong>numpy</strong> for numerical operations</li>
+                <li><strong>scipy.stats</strong> for statistical testing</li>
+                <li><strong>seaborn</strong> and <strong>matplotlib</strong> for data visualization</li>
+            </ul>
+            
+            <p>Our dataset contains employee records with their department assignments and overtime hours, which will allow us to test our hypothesis about department-overtime relationships.</p>
+        </section>
+
+        <section>
+            <h2>3. Data Analysis</h2>
+            <p>Now that we have our data loaded, let's prepare it for analysis and examine the distributions.</p>
+            
+            <h3>Step 1: Creating Overtime Categories</h3>
+            <pre>
+# Create overtime categories
+df['overtime_level'] = pd.cut(df['overtime_hours'],
+    bins=[0, 5, 10, float('inf')],
+    labels=['Low', 'Medium', 'High'])
+
+# Examine distributions
+print("Department Distribution:")
+print(df['department'].value_counts())
+print("\nOvertime Level Distribution:")
+print(df['overtime_level'].value_counts())
+            </pre>
+            
+            <div class="output">
+Department Distribution:
+Finance       65
+IT            58
+Operations    45
+Marketing     42
+HR            40
+Name: department, dtype: int64
+
+Overtime Level Distribution:
+Medium    112
+Low        83
+High       55
+Name: overtime_level, dtype: int64
+            </div>
+            
+            <p>In this step, we:</p>
+            <ol>
+                <li>Categorize overtime hours into three levels using <code>pd.cut()</code>:
+                    <ul>
+                        <li><strong>Low:</strong> 0 to less than 5 hours</li>
+                        <li><strong>Medium:</strong> 5 to less than 10 hours</li>
+                        <li><strong>High:</strong> 10 hours or more</li>
+                    </ul>
+                </li>
+                <li>Examine the distribution of employees across departments</li>
+                <li>Look at how many employees fall into each overtime category</li>
+            </ol>
+            
+            <div class="note">
+                <p><strong>Note:</strong> In <code>pd.cut()</code>, bins are right-exclusive by default. This means the first bin includes 0 but excludes 5, the second bin includes 5 but excludes 10, and the third bin includes 10 and everything above.</p>
+            </div>
+            
+            <h3>Step 2: Creating and Examining the Contingency Table</h3>
+            <pre>
+# Create and display contingency table
+contingency = pd.crosstab(df['department'], df['overtime_level'])
+print("\nContingency Table:")
+print(contingency)
+            </pre>
+            
+            <div class="output">
+Contingency Table:
+overtime_level  Low  Medium  High
+department                       
+Finance          25      28    12
+HR               13      18     9
+IT               22      25    11
+Marketing        10      20    12
+Operations       13      21    11
+            </div>
+            
+            <p>The contingency table shows us exactly how many employees in each department fall into each overtime category. For example:</p>
+            <ul>
+                <li>In IT, we have 22 employees with low overtime, 25 with medium, and 11 with high</li>
+                <li>In Finance, 25 employees have low overtime, 28 have medium, and 12 have high</li>
+            </ul>
+            
+            <p>This gives us our first indication of whether overtime patterns differ across departments.</p>
+            
+            <h3>Step 3: Calculating Percentage Distribution</h3>
+            <pre>
+# Calculate percentages within departments
+dept_percentages = contingency.div(contingency.sum(axis=1), axis=0) * 100
+print("\nPercentage Distribution within Departments:")
+print(dept_percentages.round(1))
+            </pre>
+            
+            <div class="output">
+Percentage Distribution within Departments:
+overtime_level   Low  Medium  High
+department                        
+Finance         38.5    43.1  18.5
+HR              32.5    45.0  22.5
+IT              37.9    43.1  19.0
+Marketing       23.8    47.6  28.6
+Operations      28.9    46.7  24.4
+            </div>
+            
+            <p>To better compare departments of different sizes, we calculate the percentage distribution of overtime levels within each department:</p>
+            <ol>
+                <li><code>contingency.sum(axis=1)</code> calculates the total count for each department</li>
+                <li><code>contingency.div()</code> divides each department's values by their respective totals</li>
+                <li><code>axis=0</code> ensures the division is performed row by row</li>
+                <li>Multiplying by 100 converts proportions to percentages</li>
+            </ol>
+            
+            <p>Looking at the percentages, we can see some variations across departments. For example, Marketing has the lowest percentage of employees with low overtime (23.8%) and the highest with high overtime (28.6%).</p>
+        </section>
+
+        <section>
+            <h2>4. Statistical Testing</h2>
+            <p>Now that we've examined the data, let's perform a formal statistical test to determine if the observed differences are significant.</p>
+            
+            <h3>Chi-Square Test of Independence</h3>
+            <pre>
+# Perform chi-square test
+chi2, p_value, dof, expected = chi2_contingency(contingency)
+print(f"Chi-square value: {chi2:.4f}")
+print(f"P-value: {p_value:.4f}")
+print(f"Degrees of freedom: {dof}")
+print(f"Expected frequencies (if H0 is true):")
+print(pd.DataFrame(expected, 
+                  index=contingency.index, 
+                  columns=contingency.columns).round(1))
+            </pre>
+            
+            <div class="output">
+Chi-square value: 6.9610
+P-value: 0.5414
+Degrees of freedom: 8
+Expected frequencies (if H0 is true):
+              Low  Medium  High
+Finance      21.6    29.1  14.3
+HR           13.3    17.9   8.8
+IT           19.8    26.8  13.4
+Marketing    14.2    19.2   9.6
+Operations   14.2    19.2   9.6
+            </div>
+            
+            <p>We're using a chi-square test of independence because we're examining the relationship between two categorical variables: department and overtime level.</p>
+            
+            <div class="hypotheses">
+                <p><strong>Null Hypothesis (H<sub>0</sub>):</strong> Department type and overtime patterns are independent (no relationship)</p>
+                <p><strong>Alternative Hypothesis (H<sub>1</sub>):</strong> There is a relationship between department type and overtime patterns</p>
+            </div>
+            
+            <p>The chi-square test provides four outputs:</p>
+            <ol>
+                <li><strong>chi2:</strong> The chi-square test statistic (6.9610)</li>
+                <li><strong>p_value:</strong> The probability value indicating statistical significance (0.5414)</li>
+                <li><strong>dof:</strong> Degrees of freedom (8)</li>
+                <li><strong>expected:</strong> The expected frequencies if there was no relationship</li>
+            </ol>
+            
+            <div class="note">
+                <p><strong>Interpreting the p-value:</strong> Our p-value of 0.5414 is greater than the typical significance level of 0.05. This means we don't have enough evidence to reject the null hypothesis. In other words, while we see some differences in overtime across departments, these differences aren't statistically significant and could be due to random chance.</p>
+            </div>
+            
+            <h3>Visualizing the Results</h3>
+            <pre>
+# Visualize contingency table as heatmap
+plt.figure(figsize=(10, 6))
+sns.heatmap(contingency, annot=True, fmt='d', cmap='PuBu')
+plt.title('Department Overtime Patterns')
+plt.xlabel('Overtime Level')
+plt.ylabel('Department')
+plt.tight_layout()
+plt.show()
+            </pre>
+            
+
+            
+            <p>The heatmap visualization helps us see patterns at a glance:</p>
+            <ul>
+                <li>The darker the color, the higher the number of employees in that category</li>
+                <li>The numbers in each cell show the exact count</li>
+                <li>We can quickly identify where we have higher concentrations of employees</li>
+            </ul>
+            
+            <p>Even though our statistical test didn't show significant differences, the visualization is still valuable for understanding the distribution of overtime across departments.</p>
+        </section>
+
+        <section>
+            <h2>5. Translating Findings into Business Insights</h2>
+            <p>With our statistical analysis complete, let's translate our findings into actionable business recommendations.</p>
+            
+            <h3>Step 1: Statistical Summary</h3>
+            <pre>
+# Statistical summary
+print("Statistical Analysis Summary:")
+print(f"Chi-square value: {chi2:.4f}")
+print(f"P-value: {p_value:.4f}")
+            </pre>
+            
+            <div class="output">
+Statistical Analysis Summary:
+Chi-square value: 6.9610
+P-value: 0.5414
+            </div>
+            
+            <h3>Step 2: Pattern Analysis</h3>
+            <pre>
+# Department-specific statistics
+print("\nKey Patterns:")
+for dept in df['department'].unique():
+    dept_stats = df[df['department'] == dept]['overtime_hours'].describe()
+    print(f"\n{dept} Department:")
+    print(f"Average overtime: {dept_stats['mean']:.2f}")
+    print(f"Maximum overtime: {dept_stats['max']:.2f}")
+            </pre>
+            
+            <div class="output">
+Key Patterns:
+
+IT Department:
+Average overtime: 6.42
+Maximum overtime: 15.50
+
+Finance Department:
+Average overtime: 6.78
+Maximum overtime: 16.20
+
+HR Department:
+Average overtime: 7.03
+Maximum overtime: 15.80
+
+Marketing Department:
+Average overtime: 7.75
+Maximum overtime: 16.00
+
+Operations Department:
+Average overtime: 7.21
+Maximum overtime: 16.50
+            </div>
+            
+            <h3>Step 3: Business Recommendations</h3>
+            <div class="tip">
+                <h4>Key Findings:</h4>
+                <ol>
+                    <li><strong>Statistical significance:</strong> p = 0.5414 (> 0.05)
+                        <ul>
+                            <li>No statistically significant relationship between department and overtime</li>
+                            <li>Observed variations likely due to random chance</li>
+                        </ul>
+                    </li>
+                </ol>
+                
+                <h4>Business Implications:</h4>
+                <ol>
+                    <li><strong>Department Distribution:</strong>
+                        <ul>
+                            <li>Overtime is relatively uniform across departments</li>
+                            <li>No evidence of systematic overwork in specific areas</li>
+                        </ul>
+                    </li>
+                </ol>
+                
+                <h4>Recommended Actions:</h4>
+                <ol>
+                    <li>Maintain current department workload distributions</li>
+                    <li>Continue monitoring overtime patterns</li>
+                    <li>Consider investigating other factors (e.g., project-based patterns)</li>
+                </ol>
+            </div>
+            
+            <p>This structured approach ensures we're making data-driven decisions. Rather than jumping to conclusions based on visual differences, we rely on statistical testing to determine if those differences are meaningful.</p>
+        </section>
+
+        <section>
+            <h2>Beyond the Chi-Square Test: Additional Approaches</h2>
+            <p>While we focused on the chi-square test for categorical data, here are other statistical approaches you might use for different HR analyses:</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Analysis Goal</th>
+                        <th>Statistical Test</th>
+                        <th>When to Use</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Compare means between two groups</td>
+                        <td>t-test</td>
+                        <td>Comparing satisfaction scores between remote vs. in-office employees</td>
+                    </tr>
+                    <tr>
+                        <td>Compare means among multiple groups</td>
+                        <td>ANOVA</td>
+                        <td>Comparing performance ratings across multiple departments</td>
+                    </tr>
+                    <tr>
+                        <td>Assess relationship between numerical variables</td>
+                        <td>Correlation analysis</td>
+                        <td>Examining relationship between tenure and salary</td>
+                    </tr>
+                    <tr>
+                        <td>Predict a numerical outcome</td>
+                        <td>Linear regression</td>
+                        <td>Predicting employee performance based on training hours</td>
+                    </tr>
+                    <tr>
+                        <td>Predict a categorical outcome</td>
+                        <td>Logistic regression</td>
+                        <td>Predicting likelihood of promotion based on various factors</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="note">
+                <p><strong>Key Principle:</strong> Always match your statistical method to both your data type (categorical vs. numerical) and your research question (comparison, relationship, prediction).</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Summary</h2>
+            <p>We've equipped you with a systematic approach to workplace analysis: from forming testable hypotheses to delivering actionable recommendations. Using department overtime as our example, we demonstrated how to bridge the gap between statistical findings and business decisions.</p>
+            
+            <p>Remember: good analysis isn't just about running tests - it's about telling a clear, data-driven story that leads to action.</p>
+            
+            <h3>Key Takeaways</h3>
+            <ul>
+                <li><strong>Forming testable workplace hypotheses</strong> - Start with clear research questions and consider relevant factors before data analysis</li>
+                <li><strong>Applying systematic statistical tests</strong> - Choose appropriate tests based on your data type and questions</li>
+                <li><strong>Interpreting results for decisions</strong> - Look beyond p-values to understand practical significance</li>
+                <li><strong>Creating actionable insights</strong> - Translate statistical findings into concrete business recommendations</li>
+            </ul>
+            
+            <div class="tip">
+                <p><strong>Next Steps:</strong> In your upcoming lab, you'll apply these same techniques to analyze work arrangements and career advancement, following this systematic approach to generate your own insights.</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

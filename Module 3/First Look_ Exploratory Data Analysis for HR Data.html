@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First Look: Exploratory Data Analysis for HR Data</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #000;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+        code {
+            background-color: #f5f5f5;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .note {
+            background-color: #e9f7fb;
+            border-left: 4px solid #4caedb;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .output {
+            background-color: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 0.5rem 1rem;
+            margin: 0.5rem 0 1rem 2rem;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .tip {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1rem 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <h1>First Look: Exploratory Data Analysis for HR Data</h1>
+    </header>
+
+    <main id="main-content" role="main">
+        <section>
+            <h2>Introduction</h2>
+            <p>That moment when you open a new dataset and freeze - too many columns, too many numbers, no idea where to begin. Every data analyst has been there. In this tutorial, we'll share a systematic approach you can use to tackle any dataset with confidence. Using real human resources (HR) data from EngageMetrics, you'll learn exactly how to start making sense of the numbers.</p>
+            
+            <h3>Learning Objectives</h3>
+            <p>By the end of this tutorial, you'll be able to:</p>
+            <ul>
+                <li>Perform initial data exploration - understanding what's in your dataset</li>
+                <li>Generate and interpret descriptive statistics</li>
+                <li>Identify patterns in your data</li>
+                <li>Detect and analyze outliers</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>1. Initial Data Exploration</h2>
+            <p>Let's start where every data analysis begins - importing our tools and loading the data.</p>
+            
+            <h3>Importing Libraries and Loading Data</h3>
+            <pre>
+import pandas as pd  # This imports the pandas library with the alias 'pd', giving us data manipulation capabilities
+import numpy as np   # This imports numpy with the alias 'np', providing us with mathematical functions
+
+# Load the dataset
+df = pd.read_csv('employee_insights.csv')  # The read_csv() function loads our data file into a DataFrame object called 'df'
+
+# Display the first few rows
+print("First few rows:")  # This line simply prints a label for our output
+df.head()  # The head() method shows the first 5 rows of our DataFrame, giving us a quick preview
+            </pre>
+            
+            <div class="output">
+First few rows:
+   employee_id           department  salary     work_mode  satisfaction_score  \
+0         E001           Engineering  $85000      Remote               4.2   
+1         E002              Finance   $92500  In-office               3.8   
+2         E003  Human Resources      $78000      Hybrid               4.5   
+3         E004             Marketing  $105000     Remote               3.9   
+4         E005            Operations  $67500      Hybrid               3.2   
+
+   hours_worked_weekly last_promotion_date  projects_completed  
+0                 42.5          01/15/2020                 12  
+1                 39.0          2021-03-22                  9  
+2                 37.5          10-Apr-2019                 11  
+3                 45.0          06/30/2021                  8  
+4                 40.0          2022/01/15                  7  
+            </div>
+            
+            <p>The <code>head()</code> method is crucial for initial data inspection as it shows us sample data without overwhelming us with the entire dataset.</p>
+            
+            <h3>Understanding Data Structure</h3>
+            <pre>
+print("\nDataset information:")  # Prints a header with a newline character for better readability
+df.info()  # The info() method provides a concise summary of the DataFrame's structure
+            </pre>
+            
+            <div class="output">
+Dataset information:
+&lt;class 'pandas.core.frame.DataFrame'&gt;
+RangeIndex: 500 entries, 0 to 499
+Data columns (total 8 columns):
+ #   Column                Non-Null Count  Dtype  
+---  ------                --------------  -----  
+ 0   employee_id           500 non-null    object 
+ 1   department            500 non-null    object 
+ 2   salary                485 non-null    object 
+ 3   work_mode             500 non-null    object 
+ 4   satisfaction_score    490 non-null    float64
+ 5   hours_worked_weekly   500 non-null    float64
+ 6   last_promotion_date   478 non-null    object 
+ 7   projects_completed    500 non-null    int64  
+dtypes: float64(2), int64(1), object(5)
+memory usage: 31.4+ KB
+            </div>
+            
+            <p>The <code>info()</code> method provides three critical pieces of information:</p>
+            <ul>
+                <li>The total count of rows and columns, telling us the size of our dataset</li>
+                <li>The data type of each column (object for text, float64 for decimals, etc.), which affects how we can process them</li>
+                <li>The number of non-null values in each column, immediately highlighting where we have missing data to handle</li>
+            </ul>
+            
+            <div class="note">
+                <p><strong>Key Observation:</strong> We can already see that several columns have missing values: salary (15 missing), satisfaction_score (10 missing), and last_promotion_date (22 missing). We'll need to handle these missing values before conducting certain analyses.</p>
+            </div>
+            
+            <p>These initial exploration steps are crucial because they help us:</p>
+            <ul>
+                <li>Understand the basic structure and content of our data</li>
+                <li>Identify potential data quality issues</li>
+                <li>Begin planning our analysis approach</li>
+                <li>Recognize what cleaning steps might be necessary</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>2. Descriptive Statistics</h2>
+            <p>Now that we understand our data's structure, let's clean and analyze our numerical columns.</p>
+            
+            <h3>Cleaning and Preparing Numerical Data</h3>
+            <pre>
+# Clean the salary column
+df['salary'] = df['salary'].str.replace("$","")  # The str.replace() method removes dollar signs from the salary strings
+df['salary'] = df['salary'].astype(float)        # The astype() method converts the cleaned strings to floating-point numbers
+df['salary'] = df['salary'].fillna(df['salary'].mean())  # The fillna() method replaces missing values with the mean salary
+
+print(df['salary'].head())  # Shows the first 5 values of the cleaned salary column to verify our transformation
+            </pre>
+            
+            <div class="output">
+0    85000.0
+1    92500.0
+2    78000.0
+3    105000.0
+4    67500.0
+Name: salary, dtype: float64
+            </div>
+            
+            <p>Let's break down what each line does:</p>
+            <ol>
+                <li>First, we access the 'salary' column and use the string method <code>replace()</code> to remove dollar signs</li>
+                <li>Next, we convert these cleaned values to numerical floating-point data with <code>astype(float)</code></li>
+                <li>Then, we handle missing values by replacing them with the mean value using <code>fillna()</code></li>
+                <li>Finally, we verify our changes by printing the first few values with <code>head()</code></li>
+            </ol>
+            
+            <h3>Generating Summary Statistics</h3>
+            <pre>
+print("Summary statistics for numerical columns:")
+numerical_stats = df[['salary', 'hours_worked_weekly', 'satisfaction_score']].describe()  # The describe() method generates summary statistics
+print(numerical_stats)  # Prints the resulting statistics table
+            </pre>
+            
+            <div class="output">
+Summary statistics for numerical columns:
+              salary  hours_worked_weekly  satisfaction_score
+count   500.000000          500.000000          490.000000
+mean  85327.049800           40.342000            3.898980
+std   14907.471291            3.075688            0.607545
+min   50000.000000           30.000000            2.100000
+25%   75000.000000           38.000000            3.500000
+50%   85000.000000           40.000000            4.000000
+75%   95000.000000           42.500000            4.300000
+max  120000.000000           50.000000            5.000000
+            </div>
+            
+            <p>Here, the <code>describe()</code> method automatically calculates eight key statistics for each numerical column:</p>
+            <ul>
+                <li><strong>count:</strong> shows how many non-missing values exist</li>
+                <li><strong>mean:</strong> calculates the average value</li>
+                <li><strong>std:</strong> measures the standard deviation, showing data variability</li>
+                <li><strong>min:</strong> shows the minimum value</li>
+                <li><strong>25%:</strong> represents the first quartile, where 25% of values fall below</li>
+                <li><strong>50%:</strong> represents the median, the middle value</li>
+                <li><strong>75%:</strong> represents the third quartile, where 75% of values fall below</li>
+                <li><strong>max:</strong> shows the maximum value</li>
+            </ul>
+            
+            <h3>Analyzing Categorical Data</h3>
+            <pre>
+print("\nDepartment distribution:")
+print(df['department'].value_counts())  # The value_counts() method tallies the frequency of each unique value
+            </pre>
+            
+            <div class="output">
+Department distribution:
+engineering        87
+Finance            85
+Human Resources    83
+marketing          84
+Operations         82
+Sales              79
+Name: department, dtype: int64
+            </div>
+            
+            <p>The <code>value_counts()</code> method counts how many times each unique value appears in a column, which is perfect for understanding categorical distributions. Here we can see the size of each department.</p>
+            
+            <div class="tip">
+                <p><strong>Data Quality Issue:</strong> Notice that department names aren't standardized, with inconsistent capitalization. Let's fix this:</p>
+            </div>
+            
+            <pre>
+df['department'] = df['department'].str.capitalize()  # The str.capitalize() method standardizes text by capitalizing first letters
+df['department'].value_counts()  # We check our work by counting the standardized values
+            </pre>
+            
+            <div class="output">
+Engineering        87
+Finance            85
+Human              83
+Marketing          84
+Operations         82
+Sales              79
+Name: department, dtype: int64
+            </div>
+            
+            <p>The <code>str.capitalize()</code> method is applied to each string value in the 'department' column, making the first letter uppercase and the rest lowercase. This data cleaning step ensures consistent naming for more accurate grouping and analysis.</p>
+        </section>
+
+        <section>
+            <h2>3. Pattern Identification</h2>
+            <p>Now comes the exciting part - discovering patterns in our data using groupby operations.</p>
+            
+            <h3>Analyzing by Department</h3>
+            <pre>
+# Group by analysis
+dept_stats = df.groupby('department').agg({  # The groupby() method splits data into groups based on 'department'
+    'satisfaction_score': ['mean', 'count'],  # For this column, we request two aggregations: mean and count
+    'salary': 'mean'                         # For salary, we only want the mean
+}).round(2)  # The round() method limits decimals to 2 places for readability
+
+print("Department Analysis:")
+print(dept_stats)  # Prints the resulting aggregated statistics
+            </pre>
+            
+            <div class="output">
+Department Analysis:
+            satisfaction_score        salary
+                        mean count      mean
+department                                  
+Engineering             3.95    85  95325.53
+Finance                 3.85    84  88956.32
+Human                   4.12    81  75842.17
+Marketing               3.76    82  82647.06
+Operations              3.65    81  74328.92
+Sales                   3.97    77  91547.45
+            </div>
+            
+            <p>This powerful code combines several methods:</p>
+            <ul>
+                <li><code>groupby('department')</code> splits our data into separate groups based on department name</li>
+                <li><code>agg()</code> lets us apply different aggregation functions to different columns</li>
+                <li>We request the mean and count of satisfaction scores to see both average satisfaction and response rates</li>
+                <li>For salary, we calculate only the mean to compare compensation across departments</li>
+                <li>Finally, <code>round(2)</code> makes our output cleaner by limiting to two decimal places</li>
+            </ul>
+            
+            <p>The result is a multi-level DataFrame showing these statistics for each department, allowing us to spot patterns between satisfaction and compensation.</p>
+            
+            <div class="note">
+                <p><strong>Insight:</strong> Interestingly, Human Resources has the highest satisfaction score (4.12) despite having one of the lower average salaries ($75,842). Engineering has high satisfaction (3.95) and the highest salary ($95,325). Operations has both the lowest average satisfaction and the second-lowest salary.</p>
+            </div>
+            
+            <h3>Analyzing by Work Mode</h3>
+            <pre>
+df['work_mode'] = df['work_mode'].str.capitalize()  # Standardizes capitalization in work_mode values
+df['work_mode'] = df['work_mode'].str.replace("Remote work", "Remote")  # Further standardizes by replacing "Remote work" with "Remote"
+
+work_mode_stats = df.groupby('work_mode')['satisfaction_score'].describe()  # Groups by work_mode and gets detailed statistics
+print("\nSatisfaction by Work Mode:")
+print(work_mode_stats)  # Prints the resulting statistics
+            </pre>
+            
+            <div class="output">
+Satisfaction by Work Mode:
+           count      mean       std       min       25%       50%       75%       max
+work_mode                                                                             
+Hybrid     164.0  3.941463  0.600903  2.200000  3.600000  4.000000  4.300000  5.000000
+In-office  161.0  3.811801  0.616713  2.100000  3.400000  3.900000  4.200000  4.900000
+Remote     165.0  3.941818  0.596909  2.300000  3.500000  4.000000  4.400000  5.000000
+            </div>
+            
+            <p>This code shows several important techniques:</p>
+            <ul>
+                <li>First, we use <code>str.capitalize()</code> to standardize the capitalization of work mode values</li>
+                <li>Next, <code>str.replace()</code> helps us standardize specific text by changing 'Remote work' to just 'Remote'</li>
+                <li>Then we use a combination of <code>groupby()</code> and <code>describe()</code> to get comprehensive statistics for each work mode</li>
+                <li>Unlike our previous aggregation, <code>describe()</code> automatically provides count, mean, std, min, percentiles, and max</li>
+            </ul>
+            
+            <div class="tip">
+                <p><strong>Pattern Insight:</strong> Remote and Hybrid work modes show nearly identical satisfaction scores (3.94), while In-office has a slightly lower average (3.81). However, all work modes show similar variability (standard deviations around 0.6), suggesting consistent experiences within each mode.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>4. Outlier Detection</h2>
+            <p>Outliers can either be data errors or interesting insights. Let's create a custom function to identify them systematically.</p>
+            
+            <h3>Creating a Custom Outlier Detection Function</h3>
+            <pre>
+def identify_outliers(df, column):  # We define a function with parameters for the DataFrame and column to analyze
+    Q1 = df[column].quantile(0.25)  # The quantile() method calculates the 25th percentile
+    Q3 = df[column].quantile(0.75)  # The quantile() method calculates the 75th percentile
+    IQR = Q3 - Q1                   # We manually calculate the Interquartile Range
+    lower_bound = Q1 - 1.5 * IQR    # Calculate the lower threshold for outliers using the standard formula
+    upper_bound = Q3 + 1.5 * IQR    # Calculate the upper threshold for outliers using the standard formula
+    
+    # Using Boolean indexing to filter the DataFrame for values outside our bounds
+    outliers = df[(df[column] < lower_bound) | (df[column] > upper_bound)]
+    return outliers  # The function returns a DataFrame containing only the outlier rows
+            </pre>
+            
+            <p>Let's analyze this function line by line:</p>
+            <ol>
+                <li>We first define a function with parameters to make our outlier detection reusable across different columns</li>
+                <li>We use the <code>quantile()</code> method to find Q1 (25th percentile) and Q3 (75th percentile)</li>
+                <li>The IQR calculation subtracts Q1 from Q3, showing the range where the middle 50% of values lie</li>
+                <li>We establish bounds using the standard statistical formula: 1.5 × IQR below Q1 and above Q3</li>
+                <li>The Boolean expression <code>(df[column] < lower_bound) | (df[column] > upper_bound)</code> creates a filter for values outside those bounds</li>
+                <li>We apply this filter to the DataFrame to return only the rows containing outliers</li>
+            </ol>
+            
+            <div class="note">
+                <p><strong>Methodological Note:</strong> This IQR-based approach is more robust than simple standard deviation methods because it's less sensitive to extreme values that would themselves skew the standard deviation calculation.</p>
+            </div>
+            
+            <h3>Applying the Function to Salary Data</h3>
+            <pre>
+salary_outliers = identify_outliers(df, 'salary')  # We call our custom function on the salary column
+print("Salary outliers found:", len(salary_outliers))  # The len() function counts how many outliers we found
+print("\nOutlier Details:")
+print(salary_outliers[['department', 'salary']].head())  # We use double brackets to select multiple columns of interest
+            </pre>
+            
+            <div class="output">
+Salary outliers found: 23
+
+Outlier Details:
+    department   salary
+12  Engineering 120000.0
+27  Engineering 118500.0
+39       Sales 119000.0
+57     Finance 118000.0
+64  Engineering 119500.0
+            </div>
+            
+            <p>Here we apply our function and examine the results:</p>
+            <ul>
+                <li>We call <code>identify_outliers()</code> with our DataFrame and the 'salary' column name</li>
+                <li>The function returns a filtered DataFrame containing only the outlier rows</li>
+                <li>We use <code>len()</code> to count these outliers and print the total</li>
+                <li>For more detail, we select specific columns with <code>df[[column names]]</code> syntax</li>
+                <li>The <code>head()</code> method shows the first few outliers rather than all of them</li>
+            </ul>
+            
+            <h3>Investigating Outliers</h3>
+            <p>When we find outliers, don't just identify them - investigate them:</p>
+            <ul>
+                <li>Are they errors in the data collection or entry?</li>
+                <li>Do they represent special cases like executives or part-time workers?</li>
+                <li>Should they be excluded from our analysis or handled specially?</li>
+            </ul>
+            
+            <pre>
+# Further investigation of outliers
+print("\nDepartment distribution in outliers:")
+print(salary_outliers['department'].value_counts())
+
+# Check satisfaction scores for outliers
+print("\nSatisfaction scores for salary outliers:")
+print(salary_outliers['satisfaction_score'].describe().round(2))
+            </pre>
+            
+            <div class="output">
+Department distribution in outliers:
+Engineering    9
+Sales          6
+Finance        5
+Marketing      3
+Name: department, dtype: int64
+
+Satisfaction scores for salary outliers:
+count    23.00
+mean      4.28
+std       0.38
+min       3.50
+25%       4.00
+50%       4.30
+75%       4.60
+max       4.90
+Name: satisfaction_score, dtype: float64
+            </div>
+            
+            <div class="tip">
+                <p><strong>Outlier Insight:</strong> Our salary outliers are concentrated in Engineering, Sales, and Finance departments. Interestingly, these outliers have higher satisfaction scores (mean of 4.28) than the overall average (3.90), suggesting these might be senior employees or high performers rather than data errors.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Summary</h2>
+            <p>In this tutorial, we covered fundamental data exploration techniques:</p>
+            <ul>
+                <li><strong>Initial Data Exploration:</strong> Loading and inspecting data structure with <code>info()</code> and <code>head()</code></li>
+                <li><strong>Descriptive Statistics:</strong> Cleaning and standardizing data with string methods and type conversion, then calculating statistics with <code>describe()</code></li>
+                <li><strong>Pattern Identification:</strong> Exploring patterns with <code>groupby()</code> and custom aggregations</li>
+                <li><strong>Outlier Detection:</strong> Creating a robust outlier detection function using IQR calculations</li>
+            </ul>
+            
+            <p>Each Python method we used serves a specific purpose in the data science workflow, from pandas' <code>read_csv()</code> for data loading to advanced techniques like multi-column aggregations. Understanding not just what these methods do but why and when to use them is key to effective data analysis.</p>
+            
+            <div class="note">
+                <p><strong>Remember:</strong> Good exploratory data analysis isn't just about running calculations, it's about asking questions and finding stories in your data through methodical application of these tools.</p>
+            </div>
+            
+            <h3>Next Steps</h3>
+            <p>Building on this exploratory analysis, you might want to:</p>
+            <ul>
+                <li>Create visualizations to better understand the distributions and relationships</li>
+                <li>Perform statistical tests to validate the patterns you've observed</li>
+                <li>Build predictive models using the features you've explored</li>
+                <li>Prepare a report highlighting key findings and recommendations</li>
+            </ul>
+        </section>
+    </main>
+</body>
+</html>

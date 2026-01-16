@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Versioning Your Notebooks with GitHub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #000;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+        code {
+            background-color: #f5f5f5;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .note {
+            background-color: #e9f7fb;
+            border-left: 4px solid #4caedb;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .tip {
+            background-color: #e9fae9;
+            border-left: 4px solid #28a745;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .terminal {
+            background-color: #222;
+            color: #fff;
+            padding: 1rem;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .terminal-command {
+            color: #7BD938;
+        }
+        .image-container {
+            text-align: center;
+            margin: 1rem 0;
+        }
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .caption {
+            font-style: italic;
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <h1>Versioning Your Notebooks with GitHub</h1>
+    </header>
+
+    <main id="main-content" role="main">
+        <section>
+            <h2>Introduction</h2>
+            <p>Have you ever lost important changes in your Jupyter notebook? Or struggled to collaborate on analysis with your team? In this tutorial, we'll solve these challenges by mastering GitHub integration with Jupyter notebooks, using employee satisfaction data from EngageMetrics.</p>
+            
+            <h3>Learning Objectives</h3>
+            <p>By the end of this tutorial, you'll be ready to:</p>
+            <ul>
+                <li>Version control your Jupyter notebooks effectively</li>
+                <li>Apply best practices for managing notebook metadata</li>
+                <li>Implement collaborative data science workflows</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>1. Initial Setup</h2>
+            <p>First, let's create a clean workspace for our project. A dedicated directory helps keep your work organized and makes version control more manageable.</p>
+            
+            <h3>Creating a Project Directory</h3>
+            <div class="terminal">
+                <span class="terminal-command">mkdir engagemetrics_demo</span><br>
+                <span class="terminal-command">cd engagemetrics_demo</span>
+            </div>
+            
+            <p>These commands:</p>
+            <ul>
+                <li><code>mkdir engagemetrics_demo</code> - Creates a new directory for our project</li>
+                <li><code>cd engagemetrics_demo</code> - Changes into that directory</li>
+            </ul>
+            
+            <h3>Setting Up a Virtual Environment</h3>
+            <div class="terminal">
+                <span class="terminal-command">python -m venv env</span><br>
+                <span class="terminal-command">source env/bin/activate</span>  <span class="comment"># or 'env\Scripts\activate' on Windows</span>
+            </div>
+            
+            <p>Creating a virtual environment is crucial for:</p>
+            <ul>
+                <li>Reproducibility - ensures the same package versions across different systems</li>
+                <li>Isolation - prevents conflicts with other Python installations</li>
+                <li>Dependency management - makes it easier to track and install required packages</li>
+            </ul>
+            
+            <div class="tip">
+                <p><strong>Best Practice:</strong> Always include your <code>requirements.txt</code> file in version control so others can recreate your environment exactly.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>2. Notebook Configuration</h2>
+            <p>Next, let's import your Jupyter notebook and CSV file to the folder you have just created, then configure the notebook for optimal version control.</p>
+            
+            <h3>Importing Libraries and Data</h3>
+            <pre>
+# In first cell:
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Load data
+df = pd.read_csv('employee_insights_cleaned.csv')
+            </pre>
+            
+            <p>This code imports common data science libraries and loads our employee insights data, which we'll use to analyze work mode effectiveness while demonstrating version control best practices.</p>
+            
+            <h3>Configuring Git Metadata</h3>
+            <p>An important step for version-controlled notebooks is configuring how Git handles notebook outputs:</p>
+            
+            <pre>
+import nbformat
+
+# Load the notebook
+notebook = nbformat.read("your_notebook.ipynb", as_version=4)
+
+# Set metadata to suppress outputs in Git
+notebook['metadata']['git'] = {'suppress_outputs': True}
+
+# Save the updated notebook
+nbformat.write(notebook, "your_notebook.ipynb")
+            </pre>
+            
+            <p>This code:</p>
+            <ol>
+                <li>Imports the <code>nbformat</code> library for handling Jupyter notebook files</li>
+                <li>Reads the specified notebook file and ensures compatibility with the current format</li>
+                <li>Adds metadata instructing Git to suppress output cells when tracking changes</li>
+                <li>Saves the modified notebook back to file</li>
+            </ol>
+            
+            <div class="note">
+                <p><strong>Why suppress outputs?</strong> Jupyter notebook outputs can change frequently and include large binary content like images or tables. By suppressing these in Git, you:</p>
+                <ul>
+                    <li>Reduce the size of your repository</li>
+                    <li>Make diffs more meaningful (focused on code changes, not output)</li>
+                    <li>Minimize merge conflicts when collaborating</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>3. Analysis Demo</h2>
+            <p>Let's demonstrate how to structure your analysis for effective version control. The key is writing clear, focused code with good documentation.</p>
+            
+            <h3>Analyzing Work Mode Effectiveness</h3>
+            <pre>
+# Analyze work mode effectiveness
+mode_satisfaction = df.groupby('work_mode')['satisfaction_score'].agg(['mean', 'count'])
+print("Work Mode Analysis:")
+print(mode_satisfaction)
+            </pre>
+            
+            <p>This analysis groups employee satisfaction scores by work mode (e.g., remote, hybrid, in-office) and calculates the mean satisfaction and count for each group.</p>
+            
+            <h3>Visualizing the Results</h3>
+            <pre>
+plt.figure(figsize=(10, 6))
+mode_satisfaction['mean'].plot(kind='bar')
+plt.title('Average Satisfaction by Work Mode')
+plt.ylabel('Satisfaction Score')
+plt.tight_layout()
+plt.savefig('satisfaction_by_workmode.png')  # Save for documentation
+plt.show()
+            </pre>
+            
+
+            
+            <div class="tip">
+                <p><strong>Versioning Tip:</strong> Keep analysis cells focused on a single task or insight. This makes your version history more meaningful and easier to review.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>4. Git Integration</h2>
+            <p>Now let's set up version control for our notebook using Git.</p>
+            
+            <h3>Initializing a Git Repository</h3>
+            <div class="terminal">
+                <span class="terminal-command">git init</span>
+            </div>
+            
+            <p>This command creates a new Git repository in your current directory, allowing Git to start tracking changes to your files.</p>
+            
+            <h3>Creating a .gitignore File</h3>
+            <div class="terminal">
+                <span class="terminal-command">echo ".ipynb_checkpoints/\n*.pyc\n__pycache__/" > .gitignore</span>
+            </div>
+            
+            <p>The <code>.gitignore</code> file tells Git which files to ignore when tracking changes. This particular configuration ignores:</p>
+            <ul>
+                <li><code>.ipynb_checkpoints/</code> - Jupyter's automatic backup files</li>
+                <li><code>*.pyc</code> - Compiled Python files</li>
+                <li><code>__pycache__/</code> - Python cache directories</li>
+            </ul>
+            
+            <div class="warning">
+                <p><strong>Important:</strong> Always add a <code>.gitignore</code> file at the beginning of your project. It's harder to remove files from Git tracking after they've been committed.</p>
+            </div>
+            
+            <h3>Making Your First Commit</h3>
+            <div class="terminal">
+                <span class="terminal-command">git add .gitignore</span><br>
+                <span class="terminal-command">git add your_notebook.ipynb</span><br>
+                <span class="terminal-command">git commit -m "Initial setup: Add .gitignore for Jupyter notebooks"</span>
+            </div>
+            
+            <p>These commands:</p>
+            <ol>
+                <li>Stage the <code>.gitignore</code> file for commit</li>
+                <li>Stage your notebook file for commit</li>
+                <li>Create a commit with a descriptive message</li>
+            </ol>
+            
+            <div class="tip">
+                <p><strong>Commit Message Best Practices:</strong> Write clear, descriptive commit messages that explain <em>what</em> changed and <em>why</em>. Good commit messages make it easier to understand the project's history.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>5. Collaborative Workflow</h2>
+            <p>Now that you have version control set up, let's look at how to use it for collaboration.</p>
+            
+            <h3>Connecting to GitHub</h3>
+            <p>To share your repository with others, you'll need to connect it to GitHub:</p>
+            
+            <div class="terminal">
+                <span class="terminal-command">git remote add origin https://github.com/username/engagemetrics_demo.git</span><br>
+                <span class="terminal-command">git branch -M main</span><br>
+                <span class="terminal-command">git push -u origin main</span>
+            </div>
+            
+            <p>Before running these commands, you'll need to:</p>
+            <ol>
+                <li>Create a new repository on GitHub</li>
+                <li>Replace <code>username</code> with your GitHub username</li>
+                <li>Ensure you have authentication set up (SSH keys or personal access token)</li>
+            </ol>
+            
+            <h3>Collaborative Best Practices</h3>
+            <p>When working with others on Jupyter notebooks:</p>
+            <ul>
+                <li><strong>Pull before you work:</strong> Always get the latest changes before starting your work session</li>
+                <li><strong>Commit frequently:</strong> Make small, focused commits that address a single task or feature</li>
+                <li><strong>Use branches:</strong> Create feature branches for major changes to avoid conflicts</li>
+                <li><strong>Write clear documentation:</strong> Add markdown cells explaining your analysis and findings</li>
+                <li><strong>Review notebook diffs:</strong> Tools like <code>nbdime</code> can help visualize notebook differences</li>
+            </ul>
+            
+            <div class="note">
+                <p><strong>Collaboration Tool:</strong> Consider using <code>nbdime</code>, a specialized tool for diffing and merging Jupyter notebooks. Install it with <code>pip install nbdime</code> and integrate it with Git using <code>nbdime config-git --enable</code>.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Advanced Git Integration</h2>
+            
+            <h3>Using Git Extensions for Jupyter</h3>
+            <p>There are several tools that enhance Git integration with Jupyter notebooks:</p>
+            
+            <ul>
+                <li><strong>jupytext:</strong> Converts notebooks to plain text formats that are easier to version control</li>
+                <li><strong>ReviewNB:</strong> A web service for visual comparison of notebooks on GitHub</li>
+                <li><strong>nbstripout:</strong> Automatically strips output cells before committing</li>
+            </ul>
+            
+            <pre>
+# Installing jupytext
+pip install jupytext
+
+# Using jupytext to pair a notebook with a Python file
+jupytext --set-formats ipynb,py:percent your_notebook.ipynb
+            </pre>
+            
+            <p>With jupytext, changes to either the notebook or the paired Python file will automatically update the other, making version control much cleaner.</p>
+            
+            <h3>Pre-commit Hooks</h3>
+            <p>You can set up Git pre-commit hooks to automatically prepare notebooks for version control:</p>
+            
+            <pre>
+# Install pre-commit
+pip install pre-commit
+
+# Create a .pre-commit-config.yaml file
+repos:
+-   repo: https://github.com/kynan/nbstripout
+    rev: master
+    hooks:
+    -   id: nbstripout
+            </pre>
+            
+            <div class="tip">
+                <p><strong>Automation Tip:</strong> Pre-commit hooks ensure that everyone on the team follows the same standards without having to remember manual steps.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Summary</h2>
+            <p>In this tutorial, we explored the essentials of version controlling Jupyter notebooks:</p>
+            <ul>
+                <li><strong>Setting up clean environments</strong> for reproducible analysis</li>
+                <li><strong>Configuring notebooks</strong> to work effectively with Git</li>
+                <li><strong>Making meaningful commits</strong> that track your analysis journey</li>
+                <li><strong>Managing collaborative workflows</strong> using GitHub</li>
+            </ul>
+            
+            <p>These skills form the foundation for collaborative data science workflows. In your upcoming lab, you'll put these practices to work by creating your own repository and managing versions of notebooks analyzing employee satisfaction data.</p>
+            
+            <div class="note">
+                <p><strong>Remember:</strong> Good version control isn't just about saving files - it's about creating reproducible, collaborative analysis. Every commit should represent a logical step in your analytical process.</p>
+            </div>
+            
+            <h3>Further Resources</h3>
+            <ul>
+                <li><a href="https://git-scm.com/book/en/v2">Pro Git Book</a> - Comprehensive guide to Git</li>
+                <li><a href="https://jupytext.readthedocs.io/en/latest/">Jupytext Documentation</a> - Details on pairing notebooks with text files</li>
+                <li><a href="https://nbdime.readthedocs.io/">nbdime Documentation</a> - Tools for diffing and merging notebooks</li>
+                <li><a href="https://docs.github.com/en/get-started/quickstart/github-flow">GitHub Flow</a> - A lightweight workflow for collaboration</li>
+            </ul>
+        </section>
+    </main>
+</body>
+</html>

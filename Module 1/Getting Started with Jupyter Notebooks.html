@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Getting Started with Jupyter Notebooks</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #000;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+        code {
+            background-color: #f5f5f5;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .note {
+            background-color: #e9f7fb;
+            border-left: 4px solid #4caedb;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .output {
+            background-color: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 0.5rem 1rem;
+            margin: 0.5rem 0 1rem 2rem;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+        .step {
+            margin-bottom: 1.5rem;
+        }
+        .ui-element {
+            font-weight: bold;
+            color: #0066cc;
+        }
+        .key-combo {
+            background-color: #f0f0f0;
+            padding: 2px 5px;
+            border-radius: 3px;
+            border: 1px solid #ddd;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <h1>Getting Started with Jupyter Notebooks</h1>
+    </header>
+
+    <main id="main-content" role="main">
+        <section>
+            <h2>Introduction</h2>
+            <p>Welcome! You've just learned about Python basics in the readings. Now let's see how to put that knowledge into practice using Jupyter Notebooks. This interactive environment will help us write code, document our work, and see results immediately.</p>
+            
+            <h3>Learning Objectives</h3>
+            <p>By the end of this tutorial, you'll be able to:</p>
+            <ul>
+                <li>Navigate the Jupyter Notebook interface and dashboard</li>
+                <li>Create and format documentation using markdown</li>
+                <li>Write and execute Python code in cells</li>
+                <li>Load and explore data interactively</li>
+                <li>Save and organize your work effectively</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Understanding the Jupyter Interface</h2>
+            <p>Jupyter Notebook is like a digital playground where you can write code, see results instantly, and document your process. Each notebook consists of cells that can contain code, text, equations, and visualizations.</p>
+            
+            <div class="step">
+                <h3>The Dashboard</h3>
+                <p>When you first open Jupyter, you'll see the dashboard:</p>
+                <ul>
+                    <li>The <span class="ui-element">Files</span> tab shows your notebooks and other files</li>
+                    <li>The <span class="ui-element">Running</span> tab shows currently active notebooks</li>
+                    <li>The <span class="ui-element">Clusters</span> tab is for more advanced parallel computing (which we won't cover here)</li>
+                </ul>
+            </div>
+            
+            <div class="step">
+                <h3>Creating a New Notebook</h3>
+                <p>To create a new notebook:</p>
+                <ol>
+                    <li>Click the <span class="ui-element">New</span> button in the top right</li>
+                    <li>Select <span class="ui-element">Python 3</span> (or your preferred kernel)</li>
+                    <li>A new tab will open with your blank notebook</li>
+                </ol>
+            </div>
+            
+            <div class="step">
+                <h3>Notebook Components</h3>
+                <p>Your notebook consists of:</p>
+                <ul>
+                    <li><strong>Toolbar:</strong> Contains actions like save, add cell, run cell, etc.</li>
+                    <li><strong>Cells:</strong> Where you write code or documentation</li>
+                    <li><strong>Cell type dropdown:</strong> Choose between Code, Markdown, and Raw</li>
+                </ul>
+            </div>
+
+            <div class="note">
+                <p>Jupyter automatically saves your work every few minutes, but it's good practice to manually save (<span class="key-combo">Ctrl+S</span> or click the save icon) after making significant changes.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Creating Documentation with Markdown</h2>
+            <p>Markdown cells allow you to document your work with formatted text, headings, lists, and more.</p>
+            
+            <div class="step">
+                <h3>Creating a Markdown Cell</h3>
+                <ol>
+                    <li>Click the <span class="ui-element">+</span> button in the toolbar to add a new cell</li>
+                    <li>From the dropdown in the toolbar, select <span class="ui-element">Markdown</span></li>
+                    <li>Type your markdown content in the cell</li>
+                </ol>
+            </div>
+            
+            <div class="step">
+                <h3>Basic Markdown Syntax</h3>
+                <p>Here's an example of markdown syntax:</p>
+                <pre># My First Jupyter Notebook
+## Python Basics in Practice
+
+We will learn:
+- How to write code in cells
+- How to document our work
+- How to work with data</pre>
+
+                <p>In Markdown:</p>
+                <ul>
+                    <li>A hash symbol (<code>#</code>) creates a level 1 heading</li>
+                    <li>Two hash symbols (<code>##</code>) create a level 2 heading</li>
+                    <li>Hyphens create bulleted lists</li>
+                    <li>Asterisks around text create <code>*italic*</code> or <code>**bold**</code> formatting</li>
+                </ul>
+            </div>
+            
+            <div class="step">
+                <h3>Rendering Markdown</h3>
+                <p>After typing your markdown, press <span class="key-combo">Shift+Enter</span> to render it. The cell will display the formatted text instead of the markdown syntax.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Writing and Executing Python Code</h2>
+            <p>Code cells are where you write and run your Python code.</p>
+            
+            <div class="step">
+                <h3>Creating a Code Cell</h3>
+                <ol>
+                    <li>Click the <span class="ui-element">+</span> button in the toolbar</li>
+                    <li>Ensure <span class="ui-element">Code</span> is selected in the cell type dropdown</li>
+                    <li>Write your Python code in the cell</li>
+                </ol>
+                
+                <p>Let's create some variables and print a welcome message:</p>
+                <pre># First, let's create some variables
+company_name = "TechCorp"
+employee_count = 100
+print(f"Welcome to {company_name}!")</pre>
+                
+                <p>To execute this code, press <span class="key-combo">Shift+Enter</span>.</p>
+                <div class="output">Welcome to TechCorp!</div>
+                
+                <p>The output appears immediately below the cell. This immediate feedback is one of the most powerful features of Jupyter Notebooks.</p>
+            </div>
+            
+            <div class="step">
+                <h3>Working with Lists and Loops</h3>
+                <p>Let's create a list of departments and loop through them:</p>
+                <pre># Create a list of departments
+departments = ["Sales", "Marketing", "IT"]
+# Loop through departments
+for department in departments:
+    print(f"Department: {department}")</pre>
+                
+                <p>When you run this cell with <span class="key-combo">Shift+Enter</span>, you'll see:</p>
+                <div class="output">Department: Sales
+Department: Marketing
+Department: IT</div>
+                
+                <p>This code:</p>
+                <ul>
+                    <li>Creates a list called <code>departments</code> containing three strings</li>
+                    <li>Uses a for loop to iterate through each item in the list</li>
+                    <li>Uses an f-string to print each department name with a label</li>
+                </ul>
+            </div>
+            
+            <div class="note">
+                <p>You can run cells in any order, which is great for testing and iterative development. However, be careful as variables retain their values between cell executions, which can sometimes lead to unexpected results.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Working with Data in Jupyter</h2>
+            <p>One of Jupyter's strengths is its ability to work with data interactively.</p>
+            
+            <div class="step">
+                <h3>Loading and Exploring Data</h3>
+                <p>Let's load a CSV file using pandas:</p>
+                <pre>import pandas as pd
+df = pd.read_csv('employee_insights.csv')
+df.head()</pre>
+                
+                <p>When you execute this cell, Jupyter will display the first five rows of your data in a nicely formatted table. This code:</p>
+                <ul>
+                    <li>Imports the pandas library with the alias <code>pd</code></li>
+                    <li>Reads a CSV file into a DataFrame called <code>df</code></li>
+                    <li>Displays the first 5 rows of the DataFrame using the <code>head()</code> method</li>
+                </ul>
+            </div>
+            
+            <div class="step">
+                <h3>Data Exploration Commands</h3>
+                <p>Here are some useful pandas commands for exploring your data:</p>
+                <ul>
+                    <li><code>df.info()</code> - Shows DataFrame information including data types and non-null values</li>
+                    <li><code>df.describe()</code> - Provides statistical summary of numerical columns</li>
+                    <li><code>df.shape</code> - Shows the number of rows and columns</li>
+                    <li><code>df.columns</code> - Lists all column names</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Best Practices for Jupyter Notebooks</h2>
+            
+            <div class="step">
+                <h3>Organization</h3>
+                <ul>
+                    <li>Start with a title and description in a markdown cell</li>
+                    <li>Structure your notebook with clear section headings</li>
+                    <li>Use markdown cells to explain your thought process</li>
+                    <li>Keep code cells focused on a single task</li>
+                </ul>
+            </div>
+            
+            <div class="step">
+                <h3>Execution</h3>
+                <ul>
+                    <li>Restart and run all cells periodically to ensure reproducibility</li>
+                    <li>Use the Cell menu to run multiple cells at once</li>
+                    <li>Clear outputs before sharing if the file size gets too large</li>
+                </ul>
+            </div>
+            
+            <div class="step">
+                <h3>Saving and Sharing</h3>
+                <ul>
+                    <li>Use descriptive filenames with dates if applicable</li>
+                    <li>Save regularly with <span class="key-combo">Ctrl+S</span> or the save button</li>
+                    <li>Download as .ipynb to save locally or share with others</li>
+                    <li>Export to other formats (HTML, PDF) for presentation</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Summary</h2>
+            <p>In this tutorial, we covered:</p>
+            <ul>
+                <li>Navigating through Jupyter's interface and dashboard</li>
+                <li>Creating clear documentation using markdown cells</li>
+                <li>Writing and running Python code in code cells</li>
+                <li>Working with data interactively</li>
+                <li>Jupyter Notebook best practices</li>
+            </ul>
+            
+            <p>You should now feel comfortable with these fundamental Jupyter Notebook skills! Remember, practice makes perfect - try creating a new notebook and experimenting with these features on your own.</p>
+            
+            <div class="note">
+                <p><strong>Next steps:</strong> Try creating a new notebook to analyze a dataset of your choice. Practice documenting your analysis with markdown cells and using Python to explore and visualize the data.</p>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>

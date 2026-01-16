@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NumPy Speed Boost: From Loops to Lightning-Fast Arrays</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #000;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+        code {
+            background-color: #f5f5f5;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .note {
+            background-color: #e9f7fb;
+            border-left: 4px solid #4caedb;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .output {
+            background-color: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 0.5rem 1rem;
+            margin: 0.5rem 0 1rem 2rem;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .comparison {
+            display: flex;
+            justify-content: space-between;
+            margin: 1rem 0;
+            gap: 1rem;
+        }
+        .comparison > div {
+            flex: 1;
+            border: 1px solid #ddd;
+            padding: 1rem;
+            border-radius: 4px;
+        }
+        .performance {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <h1>NumPy Speed Boost: From Loops to Lightning-Fast Arrays</h1>
+    </header>
+
+    <main id="main-content" role="main">
+        <section>
+            <h2>Introduction</h2>
+            <p>Imagine calculating performance raises for 10,000 employees in Excel - a task that could take hours. But with Python and NumPy? The same calculations take just seconds. NumPy (which stands for Numerical Python) is a powerful library that revolutionizes how we handle numerical computations, making complex calculations lightning fast.</p>
+            
+            <p>Whether you're analyzing employee performance metrics or processing large datasets, NumPy's optimized array operations can transform your data processing speed. In this tutorial, we'll explore how to harness NumPy's power to supercharge your numerical calculations.</p>
+            
+            <h3>Learning Objectives</h3>
+            <p>By the end of this tutorial, you'll learn how to:</p>
+            <ul>
+                <li>Transform regular Python data into optimized NumPy arrays</li>
+                <li>Perform lightning-fast calculations using vectorization</li>
+                <li>Measure and compare processing speeds between traditional loops and NumPy operations</li>
+                <li>Handle real HR calculations efficiently at scale</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>1. NumPy Array Basics</h2>
+            <p>Let's start by setting up our environment and converting regular Python data into NumPy arrays.</p>
+            
+            <h3>Importing Libraries and Loading Data</h3>
+            <pre>
+import numpy as np
+import pandas as pd
+import time
+
+# Load employee data
+df = pd.read_csv('employee_insights.csv')
+
+# Clean the salary data
+df['salary'] = df['salary'].str.replace('$','').str.replace(',','')
+df['salary'] = pd.to_numeric(df['salary'])
+
+# Convert to NumPy array
+salaries = df['salary'].to_numpy()
+
+# Examine the data
+print("First 5 salaries:", salaries[:5])
+print("Array shape:", salaries.shape)
+            </pre>
+            
+            <div class="output">
+First 5 salaries: [85000. 92500. 78000. 105000. 67500.]
+Array shape: (500,)
+            </div>
+            
+            <p>This code demonstrates several important steps:</p>
+            <ol>
+                <li>We import NumPy, pandas, and the time module for measuring performance</li>
+                <li>We load employee data using pandas' <code>read_csv</code> function</li>
+                <li>We clean the salary data by removing non-numeric characters (<code>$</code> and <code>,</code>)</li>
+                <li>We convert the pandas Series to a NumPy array using <code>to_numpy()</code></li>
+                <li>We examine the first few values and the shape of our array</li>
+            </ol>
+            
+            <div class="note">
+                <p><strong>NumPy Arrays vs. Python Lists:</strong> NumPy arrays store elements of the same data type, enabling much faster operations. They also provide a wide range of mathematical functions specifically optimized for array operations.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>2. Performance Comparison: Loops vs. NumPy</h2>
+            <p>Now, let's compare the performance of traditional Python loops versus NumPy's vectorized operations for calculating employee raises.</p>
+            
+            <h3>Preparing Our Data</h3>
+            <pre>
+# Convert projects completed to NumPy array
+projects_completed = df['projects_completed'].to_numpy()
+            </pre>
+            
+            <div class="comparison">
+                <div>
+                    <h3>Traditional Loop Approach</h3>
+                    <pre>
+def calculate_raises_loop(salaries, projects_completed):
+    raises = []
+    for salary, score in zip(salaries, projects_completed):
+        if score >= 10.0:
+            raises.append(salary * 0.10)  # 10% raise
+        else:
+            raises.append(salary * 0.03)  # 3% raise
+    return raises
+                    </pre>
+                    <p>This approach:</p>
+                    <ul>
+                        <li>Processes each employee individually</li>
+                        <li>Uses a traditional for loop</li>
+                        <li>Is intuitive and easy to understand</li>
+                        <li>But can be slow with large datasets</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3>NumPy Vectorized Approach</h3>
+                    <pre>
+def calculate_raises_numpy(salaries, projects_completed):
+    return np.where(projects_completed >= 10.0,
+                   salaries * 0.10,  # 10% raise
+                   salaries * 0.03)  # 3% raise
+                    </pre>
+                    <p>This approach:</p>
+                    <ul>
+                        <li>Processes all employees simultaneously</li>
+                        <li>Uses NumPy's vectorized <code>np.where()</code> function</li>
+                        <li>Is more concise (one line vs. multiple)</li>
+                        <li>Can be orders of magnitude faster</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h3>Timing the Performance</h3>
+            <pre>
+# Time the loop version
+start = time.time()
+raises_loop = calculate_raises_loop(salaries, projects_completed)
+end = time.time()
+print(f"Loop method took {end - start:.4f} seconds")
+
+# Time the NumPy version
+start = time.time()
+raises_numpy = calculate_raises_numpy(salaries, projects_completed)
+end = time.time()
+print(f"NumPy method took {end - start:.4f} seconds")
+            </pre>
+            
+            <div class="output">
+Loop method took 0.0021 seconds
+NumPy method took 0.0002 seconds
+            </div>
+            
+            <div class="performance">
+                <p><strong>Performance Insight:</strong> Even with a relatively small dataset (500 employees), the NumPy version is approximately 10 times faster. With larger datasets of thousands or millions of records, this difference becomes even more dramatic - often 100x or more.</p>
+            </div>
+            
+            <h3>How NumPy Achieves This Speed</h3>
+            <ul>
+                <li><strong>C Implementation:</strong> NumPy operations are implemented in compiled C code, much faster than Python's interpreted code</li>
+                <li><strong>Vectorization:</strong> Operations are performed on entire arrays at once rather than element-by-element</li>
+                <li><strong>Memory Efficiency:</strong> NumPy uses contiguous memory blocks and optimized data types</li>
+                <li><strong>SIMD Instructions:</strong> Where available, NumPy leverages CPU features for parallel processing</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>3. Vectorized Operations for HR Analytics</h2>
+            <p>Let's put our NumPy function to work by calculating raises for all employees and deriving summary statistics.</p>
+            
+            <pre>
+# Calculate raises for all employees
+raises = calculate_raises_numpy(salaries, projects_completed)
+
+# Calculate summary statistics
+print("Total raise budget:", np.nansum(raises))
+print("Average raise:", np.nanmean(raises))
+print("Highest raise:", np.nanmax(raises))
+            </pre>
+            
+            <div class="output">
+Total raise budget: 296920.0
+Average raise: 5938.4
+Highest raise: 10500.0
+            </div>
+            
+            <p>Notice the <code>nan</code> prefix in the NumPy functions:</p>
+            <ul>
+                <li><code>np.nansum()</code>: Calculates sum while ignoring any NaN (Not a Number) values</li>
+                <li><code>np.nanmean()</code>: Calculates average while ignoring NaN values</li>
+                <li><code>np.nanmax()</code>: Finds maximum value while ignoring NaN values</li>
+            </ul>
+            
+            <div class="note">
+                <p><strong>Why use nan functions?</strong> Real-world data often contains missing values. The <code>nan</code> variants of NumPy functions gracefully handle these cases without requiring you to clean the data first. Without them, a single NaN value would propagate and make your entire result NaN.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>4. Practical Application: Department-Level Analysis</h2>
+            <p>Now let's see how NumPy can help us analyze data at the department level, a common requirement in HR analytics.</p>
+            
+            <pre>
+# Get unique departments
+departments = df['department'].unique()
+
+# Calculate total raise budget by department
+for dept in departments:
+    dept_mask = df['department'] == dept
+    dept_raises = raises[dept_mask]
+    print(f"{dept}: ${np.nansum(dept_raises):,.2f}")
+            </pre>
+            
+            <div class="output">
+Engineering: $51,870.00
+Finance: $49,500.00
+HR: $44,480.00
+Marketing: $46,155.00
+Operations: $48,775.00
+Sales: $56,140.00
+            </div>
+            
+            <p>This code demonstrates an important technique: <strong>boolean masking</strong>. Here's how it works:</p>
+            <ol>
+                <li>We create a boolean mask with <code>df['department'] == dept</code>, which returns True for rows matching the current department and False for others</li>
+                <li>We use this mask to filter our raises array with <code>raises[dept_mask]</code>, selecting only raises for employees in that department</li>
+                <li>Then <code>np.nansum()</code> calculates the total budget for that department</li>
+                <li>The f-string with <code>:,.2f</code> formatting displays the sum as a dollar amount with commas and two decimal places</li>
+            </ol>
+            
+            <div class="performance">
+                <p><strong>Efficiency Insight:</strong> Boolean masking with NumPy is significantly faster than filtering with Python loops or even pandas' <code>.loc</code> for large datasets. It's one of the most powerful techniques for efficient data analysis.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Additional NumPy Techniques for HR Analytics</h2>
+            
+            <h3>Calculating Performance Metrics</h3>
+            <pre>
+# Create performance scores (example)
+performance = np.random.normal(3.5, 0.5, size=len(salaries))  # Mean 3.5, SD 0.5
+
+# Calculate bonuses based on performance and salary
+bonuses = np.where(performance > 4.0, 
+                   salaries * 0.15,  # 15% for high performers
+                   np.where(performance > 3.0,
+                           salaries * 0.08,  # 8% for average performers
+                           salaries * 0.03))  # 3% for others
+
+# Total bonus budget
+print(f"Total bonus budget: ${np.sum(bonuses):,.2f}")
+            </pre>
+            
+            <h3>Identifying Top Performers</h3>
+            <pre>
+# Find indices of top 10% performers
+top_performer_indices = np.argsort(performance)[-int(len(performance) * 0.1):]
+
+# Get their information
+top_performer_salaries = salaries[top_performer_indices]
+top_performer_bonuses = bonuses[top_performer_indices]
+
+print(f"Average bonus for top performers: ${np.mean(top_performer_bonuses):,.2f}")
+            </pre>
+            
+            <h3>Analyzing Salary Distributions</h3>
+            <pre>
+# Calculate percentiles
+percentiles = np.percentile(salaries, [25, 50, 75])
+print(f"25th percentile: ${percentiles[0]:,.2f}")
+print(f"Median (50th): ${percentiles[1]:,.2f}")
+print(f"75th percentile: ${percentiles[2]:,.2f}")
+
+# Calculate standard deviation
+print(f"Salary standard deviation: ${np.std(salaries):,.2f}")
+            </pre>
+        </section>
+
+        <section>
+            <h2>Summary</h2>
+            <p>In this tutorial, we explored NumPy's powerful capabilities for data processing and how they can significantly speed up your HR analytics:</p>
+            <ul>
+                <li><strong>Converting to NumPy Arrays:</strong> We learned how to transform pandas DataFrames into NumPy arrays using <code>to_numpy()</code></li>
+                <li><strong>Vectorization:</strong> We saw how functions like <code>np.where()</code> eliminate the need for loops, dramatically improving performance</li>
+                <li><strong>Performance Comparison:</strong> We measured the speed difference between traditional loops and NumPy's vectorized operations</li>
+                <li><strong>Specialized Functions:</strong> We used <code>np.nansum()</code>, <code>np.nanmean()</code>, and other functions that handle missing data elegantly</li>
+                <li><strong>Boolean Masking:</strong> We applied filtering techniques to perform group-level analysis efficiently</li>
+            </ul>
+            
+            <div class="note">
+                <p><strong>Next Steps:</strong> In the upcoming lab, you'll apply these same concepts to analyze overtime calculations. Remember: when you're working with numbers in Python, NumPy is your best friend. The time you invest in learning these techniques will pay off every time you work with large datasets.</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

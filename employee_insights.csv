@@ -1,0 +1,11 @@
+Employee_ID,Name,Department,Position,Years_at_Company,Performance_Score,Work_Mode,Commute_Distance_km,Training_Hours
+E001,Nguyen Van An,Software Engineering,Senior Dev,5,4.8,Hybrid,8,45
+E002,Tran Thi Binh,Marketing,Lead Designer,3,4.2,Office,12,30
+E003,Le Hoang Cuong,Human Resources,HR Manager,8,4.5,Office,5,20
+E004,Pham Minh Duc,Software Engineering,Junior Dev,1,3.9,Remote,15,60
+E005,Vu Thanh Ha,Finance,Analyst,4,4.1,Hybrid,3,25
+E006,Doan Van Hung,Operations,Coordinator,2,3.7,Office,10,15
+E007,Ngo Thu Huong,Marketing,Content Creator,2,4.6,Remote,20,40
+E008,Hoang Van Long,Software Engineering,Tech Lead,10,4.9,Hybrid,6,50
+E009,Bui Thi Mai,Customer Support,Specialist,3,4.0,Office,7,35
+E010,Dang Quoc Nam,Operations,Manager,6,4.3,Office,9,28

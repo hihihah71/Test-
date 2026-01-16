@@ -1,0 +1,411 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Data Transformation Essentials</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #000;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+        code {
+            background-color: #f5f5f5;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .note {
+            background-color: #e9f7fb;
+            border-left: 4px solid #4caedb;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .output {
+            background-color: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 0.5rem 1rem;
+            margin: 0.5rem 0 1rem 2rem;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .important {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .before-after {
+            display: flex;
+            justify-content: space-between;
+            margin: 1rem 0;
+        }
+        .before-after > div {
+            flex: 1;
+            padding: 0.5rem;
+        }
+        .before-after h4 {
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <h1>Python Data Transformation Essentials</h1>
+    </header>
+
+    <main id="main-content" role="main">
+        <section>
+            <h2>Introduction</h2>
+            <p>Data scientists spend up to 80% of their time cleaning data. This tutorial demonstrates how to handle two of the trickiest parts: dates and categories. We'll turn messy HR data into clean, analysis-ready information in just a few steps.</p>
+            
+            <h3>Learning Objectives</h3>
+            <p>By the end of this tutorial, you'll know how to:</p>
+            <ul>
+                <li>Transform messy dates into datetime objects</li>
+                <li>Clean and standardize categorical data</li>
+                <li>Extract meaningful features from dates</li>
+                <li>Validate your transformations</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>1. Initial Data Exploration</h2>
+            <p>Before transforming data, it's important to understand what issues you're dealing with. Let's examine our employee dataset:</p>
+            
+            <pre>
+import pandas as pd
+
+# Load data
+df = pd.read_csv('employee_insights.csv')
+
+# Show problematic columns
+print("Promotion date examples:")
+print(df['last_promotion_date'].head())
+print("\nDepartment examples:")
+print(df['department'].value_counts())
+            </pre>
+            
+            <div class="output">
+Promotion date examples:
+0    01/15/2020
+1    2021-03-22
+2    10-Apr-2019
+3    06/30/2021
+4    2022/01/15
+Name: last_promotion_date, dtype: object
+
+Department examples:
+engineering    87
+Finance        85
+marketing      84
+HR             82
+hr             80
+finance        79
+MARKETING      76
+Name: department, dtype: int64
+            </div>
+            
+            <p>This initial exploration reveals two common issues in real-world datasets:</p>
+            <ol>
+                <li><strong>Inconsistent date formats</strong> - Notice how promotion dates appear in multiple formats (MM/DD/YYYY, YYYY-MM-DD, DD-Mon-YYYY)</li>
+                <li><strong>Inconsistent categorical values</strong> - Department names have inconsistent capitalization (e.g., "HR" vs. "hr", "Finance" vs. "finance")</li>
+            </ol>
+            
+            <div class="note">
+                <p><strong>Exploration Tip:</strong> Always check both the format (<code>head()</code>) and distribution (<code>value_counts()</code>) of your data to identify potential issues.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>2. Date Transformation</h2>
+            <p>Working with dates is a common challenge in data analysis. Let's transform our messy date column into a proper datetime format:</p>
+            
+            <h3>Checking the Current Data Type</h3>
+            <pre>
+# Check current data type
+print("Before conversion:")
+print(df['last_promotion_date'].dtype)
+            </pre>
+            
+            <div class="output">
+Before conversion:
+object
+            </div>
+            
+            <p>The data type is <code>object</code>, which means the dates are currently stored as plain text. This prevents us from performing meaningful date calculations or analysis.</p>
+            
+            <h3>Converting to Datetime</h3>
+            <pre>
+# Convert to datetime
+df['last_promotion_date'] = pd.to_datetime(df['last_promotion_date'], format='mixed')
+
+print("\nAfter conversion:")
+print(df['last_promotion_date'].dtype)
+            </pre>
+            
+            <div class="output">
+After conversion:
+datetime64[ns]
+            </div>
+            
+            <p>The <code>pd.to_datetime()</code> function is doing several important things here:</p>
+            <ul>
+                <li>It automatically detects different date formats in our column</li>
+                <li>It converts all dates to a standardized datetime format</li>
+                <li>The <code>format='mixed'</code> parameter tells pandas to be flexible with different date formats in the same column</li>
+                <li>If it encounters invalid dates, it will raise an error, helping us catch data quality issues</li>
+            </ul>
+            
+            <h3>Extracting Features from Dates</h3>
+            <p>Once we have proper datetime objects, we can extract useful components:</p>
+            
+            <pre>
+# Extract useful features
+df['promotion_year'] = df['last_promotion_date'].dt.year
+df['promotion_quarter'] = df['last_promotion_date'].dt.quarter
+
+# Show results
+print(df[['last_promotion_date', 'promotion_year', 'promotion_quarter']].head())
+            </pre>
+            
+            <div class="output">
+  last_promotion_date  promotion_year  promotion_quarter
+0          2020-01-15           2020                 1
+1          2021-03-22           2021                 1
+2          2019-04-10           2019                 2
+3          2021-06-30           2021                 2
+4          2022-01-15           2022                 1
+            </div>
+            
+            <p>Using the <code>.dt</code> accessor, we can extract various components from datetime objects:</p>
+            <ul>
+                <li><code>dt.year</code>: Extracts the year (e.g., 2020, 2021)</li>
+                <li><code>dt.quarter</code>: Extracts the quarter (1-4)</li>
+                <li><code>dt.month</code>: Extracts the month (1-12)</li>
+                <li><code>dt.day</code>: Extracts the day of month</li>
+                <li><code>dt.dayofweek</code>: Extracts the day of week (0=Monday, 6=Sunday)</li>
+            </ul>
+            
+            <div class="important">
+                <p><strong>Why This Matters:</strong> Extracting date components allows for time-based analysis, such as identifying promotion trends by quarter or year, seasonal patterns, or year-over-year comparisons.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>3. Categorical Data Cleaning</h2>
+            <p>Inconsistent categorical data can lead to incorrect grouping and analysis. Let's clean our department values:</p>
+            
+            <h3>Examining Current Categorical Values</h3>
+            <pre>
+# Show current state
+print("Original department values:")
+print(df['department'].value_counts())
+            </pre>
+            
+            <div class="output">
+Original department values:
+engineering    87
+Finance        85
+marketing      84
+HR             82
+hr             80
+finance        79
+MARKETING      76
+Name: department, dtype: int64
+            </div>
+            
+            <p>The <code>value_counts()</code> function shows all the different department names in our data and counts how many times each appears. This helps us spot problems like duplicates caused by inconsistent capitalization.</p>
+            
+            <h3>Standardizing Categorical Values</h3>
+            <pre>
+# Clean departments
+df['department'] = df['department'].str.strip()
+df['department'] = df['department'].str.title()
+
+print("\nAfter standardization:")
+print(df['department'].value_counts())
+            </pre>
+            
+            <div class="output">
+After standardization:
+Engineering    87
+Finance        164
+Marketing      160
+Hr             162
+Name: department, dtype: int64
+            </div>
+            
+            <p>This code performs two important cleaning operations:</p>
+            <ol>
+                <li><code>.str.strip()</code> - Removes any leading or trailing spaces</li>
+                <li><code>.str.title()</code> - Converts each word to title case (first letter capitalized)</li>
+            </ol>
+            
+            <p>Notice how after standardization, we have fewer unique values with consistent capitalization.</p>
+            
+            <h3>Creating Category Groups</h3>
+            <p>Sometimes it's useful to group similar categories together:</p>
+            
+            <pre>
+# Create department groups
+dept_mapping = {
+    'Finance': 'Revenue',
+    'Engineering': 'Technical',
+    'Hr': 'HR',
+    'Marketing': 'Revenue'
+}
+
+df['department_group'] = df['department'].map(dept_mapping)
+
+print("\nDepartment groups:")
+print(df['department_group'].value_counts())
+            </pre>
+            
+            <div class="output">
+Department groups:
+Revenue      324
+Technical     87
+HR           162
+Name: department_group, dtype: int64
+            </div>
+            
+            <p>The <code>map()</code> function applies our dictionary mapping to create a new column with higher-level groupings:</p>
+            <ul>
+                <li>The dictionary structure acts as a lookup table where keys are current department names</li>
+                <li>Values represent our desired groupings</li>
+                <li>Any department not in our mapping will result in NaN values, helping identify data anomalies</li>
+            </ul>
+            
+            <div class="before-after">
+                <div>
+                    <h4>Before Transformation</h4>
+                    <ul>
+                        <li>engineering</li>
+                        <li>Finance</li>
+                        <li>marketing</li>
+                        <li>HR</li>
+                        <li>hr</li>
+                        <li>finance</li>
+                        <li>MARKETING</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>After Transformation</h4>
+                    <ul>
+                        <li>Technical (from Engineering)</li>
+                        <li>Revenue (from Finance and Marketing)</li>
+                        <li>HR (from Hr)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="note">
+                <p><strong>Business Impact:</strong> Proper categorical grouping simplifies reporting, allows for higher-level analysis, and ensures that insights are based on consistent data categories.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>4. Validation</h2>
+            <p>Always validate your transformations to ensure they worked as expected:</p>
+            
+            <pre>
+def validate_transformations(df):
+    """Validate that our data transformations worked correctly"""
+    
+    # Date validation
+    print("Date Validation:")
+    print(f"Invalid dates: {df['last_promotion_date'].isna().sum()}")
+    print(f"Min date: {df['last_promotion_date'].min()}")
+    print(f"Max date: {df['last_promotion_date'].max()}")
+    
+    print("\nCategory Validation:")
+    print(df['department'].value_counts())
+    print("\nDepartment Groups:")
+    print(df['department_group'].value_counts())
+    
+    # Check for missing mappings
+    missing_mappings = df[df['department_group'].isna()]
+    if len(missing_mappings) > 0:
+        print("\nWarning: Unmapped departments found:")
+        print(missing_mappings['department'].unique())
+
+validate_transformations(df)
+            </pre>
+            
+            <div class="output">
+Date Validation:
+Invalid dates: 0
+Min date: 2019-01-05 00:00:00
+Max date: 2023-05-18 00:00:00
+
+Category Validation:
+Engineering    87
+Finance        164
+Marketing      160
+Hr             162
+Name: department, dtype: int64
+
+Department Groups:
+Revenue      324
+Technical     87
+HR           162
+Name: department_group, dtype: int64
+            </div>
+            
+            <p>A good validation function should check:</p>
+            <ul>
+                <li><strong>Completeness</strong>: Are there missing values after transformation?</li>
+                <li><strong>Range checks</strong>: Are dates within expected ranges?</li>
+                <li><strong>Consistency</strong>: Do categories match expected values?</li>
+                <li><strong>Logic</strong>: Do the transformations make business sense?</li>
+            </ul>
+            
+            <div class="important">
+                <p><strong>Validation Best Practice:</strong> Create a standard validation function that you can apply to all your data transformations. This ensures consistent quality checks and helps identify issues early.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Summary</h2>
+            <p>In this tutorial, we covered essential data cleaning and transformation techniques:</p>
+            <ul>
+                <li><strong>Converting dates to datetime objects</strong> - Using <code>pd.to_datetime()</code> to handle mixed formats</li>
+                <li><strong>Cleaning categorical variables</strong> - Standardizing text with string methods and grouping related categories</li>
+                <li><strong>Extracting features from dates</strong> - Using the <code>.dt</code> accessor to get year, quarter, and other components</li>
+                <li><strong>Validating transformations</strong> - Checking that our cleaning operations worked as expected</li>
+            </ul>
+            
+            <p>These skills are crucial for preparing clean, analysis-ready data - the foundation of any successful data science project.</p>
+            
+            <div class="note">
+                <p><strong>Next Steps:</strong> Try applying these techniques to your own datasets. Look for inconsistent dates and categorical variables that could benefit from standardization and feature extraction.</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

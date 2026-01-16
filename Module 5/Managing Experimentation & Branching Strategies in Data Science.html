@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branching Strategies for Data Science Projects</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #000;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+        code {
+            background-color: #f5f5f5;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .note {
+            background-color: #e9f7fb;
+            border-left: 4px solid #4caedb;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .tip {
+            background-color: #e9fae9;
+            border-left: 4px solid #28a745;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .terminal {
+            background-color: #222;
+            color: #fff;
+            padding: 1rem;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .command {
+            color: #7BD938;
+        }
+        .image-container {
+            text-align: center;
+            margin: 1rem 0;
+        }
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .caption {
+            font-style: italic;
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        .branch-diagram {
+            border: 1px solid #ddd;
+            background-color: #f9f9f9;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <h1>Branching Strategies for Data Science Projects</h1>
+    </header>
+
+    <main id="main-content" role="main">
+        <section>
+            <h2>Introduction</h2>
+            <p>Imagine you're analyzing EngageMetrics' employee data and discover two promising approaches. One shows strong salary patterns, while another reveals unexpected retention risks. Without proper branching, you might lose one insight while pursuing another. Git branching saves all your analytical paths, making your data science workflow both experimental and reliable.</p>
+            
+            <h3>Learning Objectives</h3>
+            <p>By the end of this tutorial, you'll be able to:</p>
+            <ul>
+                <li>Implement feature branching strategies for experimental data analysis</li>
+                <li>Create isolated environments for different analytical approaches</li>
+                <li>Execute branch management techniques for collaborative data science</li>
+                <li>Apply structured workflows to maintain reproducible analyses</li>
+            </ul>
+            
+           
+        </section>
+
+        <section>
+            <h2>1. Initial Setup</h2>
+            <p>Let's start with a clean workspace. In Jupyter notebooks, we can run Git commands by prefixing them with an exclamation mark (<code>!</code>).</p>
+            
+            <h3>Setting Up Git Repository</h3>
+            <pre>
+!git init -b main
+!git add .
+!git commit -m "initial commit"
+            </pre>
+            
+            <p>These commands:</p>
+            <ol>
+                <li>Initialize a Git repository with the main branch (<code>git init -b main</code>)</li>
+                <li>Stage all files for commit (<code>git add .</code>)</li>
+                <li>Create the first commit with a message (<code>git commit -m "initial commit"</code>)</li>
+            </ol>
+            
+            <h3>Loading Our Dataset</h3>
+            <pre>
+import pandas as pd
+import numpy as np
+
+# Load our dataset
+df = pd.read_csv('employee_insights_cleaned.csv')
+print(f"Loaded {len(df)} employee records")
+            </pre>
+            
+            <div class="note">
+                <p><strong>Best Practice:</strong> Always verify your data loaded correctly. A simple count check can save you from analyzing empty or truncated datasets.</p>
+            </div>
+            
+            <p>With our repository initialized and data loaded, we're ready to set up our branching structure for different analytical approaches.</p>
+        </section>
+
+        <section>
+            <h2>2. Creating Analysis Branches</h2>
+            <p>Branching allows us to explore different analytical approaches without affecting our main codebase. Let's create our first analysis branch.</p>
+            
+            <h3>Creating a Compensation Analysis Branch</h3>
+            <pre>
+!git checkout -b feature/compensation-analysis
+            </pre>
+            
+            <p>The <code>checkout -b</code> command creates a new branch and immediately switches to it. The naming convention <code>feature/[description]</code> helps organize branches by their purpose.</p>
+            
+            <div class="tip">
+                <p><strong>Naming Convention:</strong> Using prefixes like <code>feature/</code>, <code>analysis/</code>, or <code>exploration/</code> makes it easy to identify branch purposes at a glance.</p>
+            </div>
+            
+            <h3>Implementing Compensation Analysis</h3>
+            <pre>
+def analyze_compensation_ratios(df):
+    """Analyze salary to performance ratios"""
+    df['compensation_ratio'] = df['salary'] / df['projects_completed']
+    
+    department_metrics = df.groupby('department').agg({
+        'compensation_ratio': ['mean', 'std'],
+        'projects_completed': 'count'
+    }).round(2)
+    
+    return department_metrics
+
+# Test our analysis
+initial_results = analyze_compensation_ratios(df)
+print("Compensation Analysis by Department:")
+print(initial_results)
+            </pre>
+            
+            <p>Let's break down this analysis:</p>
+            <ul>
+                <li>We calculate a compensation ratio (salary per project completed)</li>
+                <li>Group by department to identify organizational patterns</li>
+                <li>Include project counts for context</li>
+                <li>This helps identify departments with unusual compensation patterns</li>
+            </ul>
+            
+            <div class="note">
+                <p><strong>Analysis Insight:</strong> Departments with higher compensation ratios may be overpaying relative to productivity, while lower ratios might indicate undervalued teams.</p>
+            </div>
+            
+            <p>By keeping this analysis in its own branch, we can return to it later or share it with colleagues without mixing it with other analytical approaches.</p>
+        </section>
+
+        <section>
+            <h2>3. Creating Parallel Analysis</h2>
+            <p>One of Git's most powerful features is the ability to maintain parallel analyses. Let's commit our compensation analysis and create a new branch for performance trends.</p>
+            
+            <h3>Committing Our First Analysis</h3>
+            <pre>
+!git add employee_analysis.ipynb
+!git commit -m "feat: Add compensation ratio analysis by department"
+            </pre>
+            
+            <p>Notice how our commit message clearly describes what we've added. Following conventions like <code>feat:</code> for features helps maintain a clean, organized history.</p>
+            
+            <h3>Creating a Performance Trends Branch</h3>
+            <pre>
+!git checkout -b feature/performance-trends
+            </pre>
+            
+            <div class="branch-diagram">
+                <img src="https://via.placeholder.com/800x200?text=Branch+Structure+Visualization" alt="Diagram showing main branch with two feature branches">
+                <p class="caption">Our branch structure now includes two parallel analysis branches</p>
+            </div>
+            
+            <h3>Implementing Performance Analysis</h3>
+            <pre>
+def analyze_performance_trends(df):
+    """Analyze performance trends across work modes"""
+    # Calculate rolling average of projects
+    df['monthly_projects'] = df.groupby('work_mode')['projects_completed'].transform(
+        lambda x: x.rolling(window=3, min_periods=1).mean()
+    )
+    
+    work_mode_trends = df.groupby('work_mode').agg({
+        'monthly_projects': ['mean', 'max'],
+        'satisfaction_score': 'mean'
+    }).round(2)
+    
+    return work_mode_trends
+
+# Test our analysis
+trend_results = analyze_performance_trends(df)
+print("Performance Trends by Work Mode:")
+print(trend_results)
+            </pre>
+            
+            <p>This second analysis:</p>
+            <ul>
+                <li>Calculates rolling averages of project completion</li>
+                <li>Compares different work modes (remote, hybrid, in-office)</li>
+                <li>Includes satisfaction scores for context</li>
+            </ul>
+            
+            <h3>Committing Our Second Analysis</h3>
+            <pre>
+!git add .
+!git commit -m "feat: Add performance trend analysis"
+            </pre>
+            
+            <div class="tip">
+                <p><strong>Parallel Development:</strong> With this branching approach, you can have multiple team members working on different analyses simultaneously, or you can switch between different approaches without losing work.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>4. Managing Branches</h2>
+            <p>Once analyses are complete, you'll want to merge valuable insights back into your main branch and manage your branch structure.</p>
+            
+            <h3>Merging Completed Analysis</h3>
+            <pre>
+!git checkout main
+!git merge feature/compensation-analysis
+            </pre>
+            
+            <p>These commands:</p>
+            <ol>
+                <li>Switch back to the main branch</li>
+                <li>Merge the compensation analysis feature into main</li>
+            </ol>
+            
+            <div class="warning">
+                <p><strong>Merge Best Practices:</strong></p>
+                <ul>
+                    <li>Always pull latest changes first (<code>git pull</code>)</li>
+                    <li>Review conflicts carefully</li>
+                    <li>Keep notebook outputs clean by clearing them before merging</li>
+                    <li>This maintains reproducibility and a clean history</li>
+                </ul>
+            </div>
+            
+            <h3>Visualizing Branch History</h3>
+            <pre>
+!git log --graph --oneline --all --decorate
+            </pre>
+            
+            <p>This command shows a graphical representation of your branch history, making it easier to understand how your analyses have evolved.</p>
+            
+            <h3>Managing Branch Lifecycle</h3>
+            <p>As projects evolve, you'll need to manage your branch structure:</p>
+            <ul>
+                <li><strong>Keep branches focused:</strong> Each branch should represent one analytical approach</li>
+                <li><strong>Delete obsolete branches:</strong> Once merged, you can delete branches with <code>git branch -d feature/branch-name</code></li>
+                <li><strong>Archive valuable experiments:</strong> For analyses you want to keep but not merge, use tags with <code>git tag experiment-1 feature/experimental-analysis</code></li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>5. Branching Strategies for Data Science</h2>
+            <p>Different teams adopt different branching strategies based on their needs. Here are some common approaches for data science projects:</p>
+            
+            <h3>Feature Branching</h3>
+            <p>The approach we've demonstrated, where each analytical technique or feature gets its own branch.</p>
+            <ul>
+                <li><strong>Best for:</strong> Exploratory data analysis, testing multiple approaches</li>
+                <li><strong>Workflow:</strong> main → feature/analysis → main</li>
+                <li><strong>Example:</strong> <code>feature/salary-prediction</code>, <code>feature/retention-analysis</code></li>
+            </ul>
+            
+            <h3>Environment Branching</h3>
+            <p>Maintaining branches for different environments or datasets.</p>
+            <ul>
+                <li><strong>Best for:</strong> Production data science pipelines</li>
+                <li><strong>Workflow:</strong> development → staging → production</li>
+                <li><strong>Example:</strong> <code>dev/sales-forecast</code>, <code>prod/sales-forecast</code></li>
+            </ul>
+            
+            <h3>Release Branching</h3>
+            <p>Creating branches for specific analysis releases or reports.</p>
+            <ul>
+                <li><strong>Best for:</strong> Regular reporting cycles</li>
+                <li><strong>Workflow:</strong> main → release/Q1-analysis → hotfix → main</li>
+                <li><strong>Example:</strong> <code>release/2023-Q1-report</code>, <code>hotfix/calculation-error</code></li>
+            </ul>
+            
+            <div class="note">
+                <p><strong>Choose What Works:</strong> The best branching strategy is the one that fits your team's workflow. Start simple and adapt as needed.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>6. Best Practices for Data Science Branches</h2>
+            
+            <h3>Keep Analysis Reproducible</h3>
+            <ul>
+                <li>Include data loading and preprocessing steps in each notebook</li>
+                <li>Document package versions with <code>requirements.txt</code> or <code>environment.yml</code></li>
+                <li>Consider using <code>git-lfs</code> for larger datasets</li>
+            </ul>
+            
+            <h3>Write Clear Commit Messages</h3>
+            <pre>
+# Good:
+feat: Add salary prediction model with 85% accuracy
+fix: Correct outlier handling in retention analysis
+docs: Update README with branching strategy
+
+# Avoid:
+update
+fixed stuff
+new analysis
+            </pre>
+            
+            <h3>Use Meaningful Branch Names</h3>
+            <ul>
+                <li><code>feature/exploratory-analysis</code></li>
+                <li><code>experiment/xgboost-model</code></li>
+                <li><code>fix/data-normalization</code></li>
+                <li><code>viz/executive-dashboard</code></li>
+            </ul>
+            
+            <h3>Clean Notebooks Before Committing</h3>
+            <p>Clearing output cells reduces merge conflicts and keeps repository size manageable:</p>
+            <ul>
+                <li>Use Jupyter's "Clear All Outputs" option</li>
+                <li>Consider tools like <code>nbstripout</code> to automate this</li>
+                <li>Save important visualizations separately</li>
+            </ul>
+            
+            <div class="tip">
+                <p><strong>Collaboration Tip:</strong> Agree on a branching strategy with your team before starting a project. Document it in your README to ensure everyone follows the same conventions.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Summary</h2>
+            <p>In this tutorial, we've mastered Git branching strategies for organized data analysis:</p>
+            <ul>
+                <li><strong>Implementing feature branching</strong> to explore different analytical approaches in parallel</li>
+                <li><strong>Creating isolated environments</strong> for experimental analyses</li>
+                <li><strong>Managing branches effectively</strong> for collaborative data science work</li>
+                <li><strong>Applying structured workflows</strong> to maintain reproducible analyses</li>
+            </ul>
+            
+            <p>You'll apply these same branching techniques in your upcoming lab, organizing your own analytical experiments while maintaining a clean project history.</p>
+            
+            <div class="note">
+                <p><strong>Remember:</strong> Good branching isn't just about organizing code - it's about creating a clear path through your analytical journey.</p>
+            </div>
+            
+            <h3>Next Steps</h3>
+            <ul>
+                <li>Practice creating and merging branches for different analyses</li>
+                <li>Explore Git visualization tools like GitKraken or Sourcetree</li>
+                <li>Implement a standardized branching strategy for your team</li>
+                <li>Consider integrating branch reviews into your analytical workflow</li>
+            </ul>
+        </section>
+    </main>
+</body>
+</html>

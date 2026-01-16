@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transforming HR Data with Pandas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #000;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+        code {
+            background-color: #f5f5f5;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .note {
+            background-color: #e9f7fb;
+            border-left: 4px solid #4caedb;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .output {
+            background-color: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 0.5rem 1rem;
+            margin: 0.5rem 0 1rem 2rem;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .important {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+        .comparison {
+            display: flex;
+            justify-content: space-between;
+            margin: 1rem 0;
+        }
+        .comparison > div {
+            flex: 1;
+            padding: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <h1>Transforming HR Data with Pandas</h1>
+    </header>
+
+    <main id="main-content" role="main">
+        <section>
+            <h2>Introduction</h2>
+            <p>Imagine you need to analyze salary trends across different work modes and departments at EngageMetrics. In Excel, this would mean multiple VLOOKUPS, pivot tables, and manual cleaning. With pandas, we can do this in minutes. Let's learn how.</p>
+            
+            <h3>Learning Objectives</h3>
+            <p>By the end of this tutorial, you'll be able to:</p>
+            <ul>
+                <li>Transform and clean messy HR data</li>
+                <li>Combine data from multiple sources</li>
+                <li>Create powerful analytical summaries</li>
+                <li>Handle common data challenges</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>1. Data Loading and Initial Exploration</h2>
+            <p>First, let's import our libraries and load our data:</p>
+            
+            <pre>
+import pandas as pd
+import numpy as np
+
+# Load datasets
+employee_df = pd.read_csv('employee_insights.csv')
+education_df = pd.read_excel('education_data.xlsx')
+
+print("Employee data shape:", employee_df.shape)
+print("Education data shape:", education_df.shape)
+            </pre>
+            
+            <div class="output">
+Employee data shape: (500, 8)
+Education data shape: (480, 4)
+            </div>
+            
+            <p>Notice how pandas immediately tells us our data dimensions using the <code>.shape</code> attribute - something you'd have to count manually in Excel.</p>
+            
+            <p>Let's take a quick look at our data:</p>
+            
+            <pre>
+# Preview employee data
+employee_df.head()
+            </pre>
+            
+            <p>This gives us a preview of the first 5 rows of our employee dataset, showing columns like employee_id, department, work_mode, and salary.</p>
+            
+            <div class="note">
+                <p><strong>DataFrames vs Excel:</strong> Think of a DataFrame as a spreadsheet in Python. Like Excel, it has rows and columns, but unlike Excel, you can manipulate it programmatically with powerful functions.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>2. Data Cleaning and Preparation</h2>
+            <p>Before analysis, we need to clean our data. Let's start by examining and cleaning the salary data:</p>
+            
+            <pre>
+# Show current salary format
+print("Salary formats:")
+print(employee_df['salary'].head())
+
+# Clean salary data
+employee_df['salary'] = employee_df['salary'].str.replace('$','').str.replace(',','')
+employee_df['salary'] = pd.to_numeric(employee_df['salary'])
+
+# Show cleaned salary data
+print("\nCleaned salary format:")
+print(employee_df['salary'].head())
+            </pre>
+            
+            <div class="output">
+Salary formats:
+0    $85,000
+1    $92,500
+2    $78,000
+3    $105,000
+4    $67,500
+Name: salary, dtype: object
+
+Cleaned salary format:
+0    85000.0
+1    92500.0
+2    78000.0
+3    105000.0
+4    67500.0
+Name: salary, dtype: float64
+            </div>
+            
+            <p>For the salary column:</p>
+            <ol>
+                <li>We use the <code>.str</code> accessor to apply string methods to each value</li>
+                <li>First, we remove dollar signs with <code>.replace('$','')</code></li>
+                <li>Then, we remove commas with <code>.replace(',','')</code></li>
+                <li>Finally, we convert the cleaned strings to numbers with <code>pd.to_numeric()</code></li>
+            </ol>
+            
+            <p>Now let's clean the work_mode column:</p>
+            
+            <pre>
+# Show current work mode format
+print("Work mode formats:")
+print(employee_df['work_mode'].unique())
+
+# Clean work_mode
+employee_df['work_mode'] = employee_df['work_mode'].str.strip().str.split().str[0].str.lower()
+
+# Show cleaned work mode
+print("\nCleaned work mode formats:")
+print(employee_df['work_mode'].unique())
+            </pre>
+            
+            <div class="output">
+Work mode formats:
+['Remote Work' 'Hybrid Schedule' 'In-office' 'Remote work' 'Hybrid schedule'
+ 'In-Office' 'REMOTE WORK' 'HYBRID SCHEDULE' 'IN-OFFICE']
+
+Cleaned work mode formats:
+['remote' 'hybrid' 'in-office']
+            </div>
+            
+            <p>For the work_mode column:</p>
+            <ol>
+                <li>We use <code>.str.strip()</code> to remove leading/trailing spaces</li>
+                <li>Next, <code>.str.split()</code> breaks the text into words</li>
+                <li>Then, <code>.str[0]</code> takes just the first word (e.g., "Remote" from "Remote Work")</li>
+                <li>Finally, <code>.str.lower()</code> converts everything to lowercase for consistency</li>
+            </ol>
+            
+            <div class="important">
+                <p><strong>Why This Matters:</strong> Inconsistent data formats prevent accurate grouping and analysis. By standardizing text and number formats, we ensure our analyses are correct and comprehensive.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>3. Merging Datasets</h2>
+            <p>Now that our data is clean, let's combine our employee and education datasets:</p>
+            
+            <pre>
+# Merge with clear column naming
+merged_df = pd.merge(
+    employee_df,
+    education_df,
+    left_on='employee_id',
+    right_on='ID',
+    how='inner'
+)
+
+# Check result
+print(f"Original employee records: {len(employee_df)}")
+print(f"Original education records: {len(education_df)}")
+print(f"Merged records: {len(merged_df)}")
+
+# Preview merged data
+merged_df.head()
+            </pre>
+            
+            <div class="output">
+Original employee records: 500
+Original education records: 480
+Merged records: 475
+            </div>
+            
+            <p>This code combines two DataFrames - employee_df and education_df - into a single DataFrame called merged_df. Think of it like combining two Excel spreadsheets:</p>
+            <ul>
+                <li>The merge is based on matching IDs: <code>'employee_id'</code> from the first DataFrame matches with <code>'ID'</code> from the second DataFrame</li>
+                <li>The <code>'inner'</code> merge means we'll only keep rows where we find matching IDs in both DataFrames</li>
+                <li>Any employees or education records without matches will be excluded from our final dataset</li>
+            </ul>
+            
+            <div class="note">
+                <h4>Troubleshooting Merge Issues</h4>
+                <p>If your merge results don't match expectations, check for:</p>
+                <ul>
+                    <li><strong>Duplicate IDs:</strong> Use <code>df['id_column'].duplicated().sum()</code> to check</li>
+                    <li><strong>Missing values:</strong> Use <code>df['id_column'].isna().sum()</code> to check</li>
+                    <li><strong>Case sensitivity:</strong> Values like "ID123" and "id123" won't match</li>
+                    <li><strong>Leading/trailing spaces:</strong> Use <code>.str.strip()</code> to remove</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>4. Analysis and Insights</h2>
+            <p>Now that we have our merged dataframe in place, we can analyze salary patterns:</p>
+            
+            <h3>Grouping and Aggregation</h3>
+            
+            <pre>
+# Average salary by work mode and department
+salary_analysis = merged_df.groupby(['work_mode', 'department'])['salary'].agg([
+    'mean',
+    'count',
+    'std'
+]).round(2)
+
+print("Salary Analysis by Work Mode and Department:")
+print(salary_analysis)
+            </pre>
+            
+            <div class="output">
+Salary Analysis by Work Mode and Department:
+                               mean  count      std
+work_mode department                              
+hybrid    Engineering       92956.52     23  7226.01
+          Finance           87050.00     20  5831.69
+          HR                73476.19     21  4256.90
+          Marketing         81380.95     21  5239.61
+          Operations        77047.62     21  4827.30
+          Sales             85045.45     22  4752.93
+in-office Engineering       91604.17     24  6915.62
+          Finance           85736.84     19  5145.02
+          HR                73863.64     22  4947.86
+          Marketing         80238.10     21  4468.49
+          Operations        75608.70     23  4532.53
+          Sales             86136.36     22  5573.77
+remote    Engineering       93681.82     22  6268.62
+          Finance           87586.36     22  4885.76
+          HR                73333.33     24  4994.87
+          Marketing         82565.22     23  5583.29
+          Operations        76590.91     22  4178.37
+          Sales             87631.82     22  4994.72
+            </div>
+            
+            <p>This code creates a summary of salaries grouped by both work mode and department. Let's break it down:</p>
+            <ol>
+                <li>First, we group our data by two categories: work mode and department</li>
+                <li>Then, for each group, we use the "agg" method to calculate three key statistics about salary:
+                    <ul>
+                        <li>The mean, or average salary</li>
+                        <li>The count of how many employees are in each group</li>
+                        <li>The standard deviation, which shows how spread out the salaries are</li>
+                    </ul>
+                </li>
+                <li>Finally, <code>round(2)</code> keeps our numbers clean by showing only two decimal places</li>
+            </ol>
+            
+            <h3>Visualization</h3>
+            
+            <pre>
+# Visualize with a quick bar plot
+import matplotlib.pyplot as plt
+merged_df.boxplot(column='salary', by='work_mode', figsize=(10,6))
+plt.title('Salary Distribution by Work Mode')
+plt.suptitle('')  # Remove default title
+plt.ylabel('Salary ($)')
+plt.show()
+            </pre>
+            
+            <p>This code creates a box plot of the salary distribution, grouped by work_mode:</p>
+            <ul>
+                <li>We call <code>boxplot()</code> on our DataFrame, specifying which column to plot and how to group it</li>
+                <li>The <code>figsize</code> parameter controls the output size of the plot</li>
+                <li><code>plt.title()</code> adds a title to the plot</li>
+                <li><code>plt.show()</code> displays the visualization</li>
+            </ul>
+            
+            <p>The resulting box plot would show the median, quartiles, and potential outliers for each work mode's salary distribution, allowing for quick visual comparison.</p>
+            
+            <div class="important">
+                <p><strong>Insight Example:</strong> From our analysis, we might observe that remote workers in Engineering have the highest average salary (about $93,682), while HR employees across all work modes have the lowest average salaries (around $73,000-$74,000).</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Further Analysis Possibilities</h2>
+            <p>With our cleaned and merged dataset, we can perform many additional analyses:</p>
+            
+            <h3>Education Impact on Salary</h3>
+            <pre>
+# Analyze salary by education level
+merged_df.groupby('degree_level')['salary'].agg(['mean', 'count']).sort_values('mean', ascending=False)
+            </pre>
+            
+            <h3>Department Size and Budget</h3>
+            <pre>
+# Calculate total salary budget by department
+department_budget = merged_df.groupby('department').agg({
+    'employee_id': 'count',
+    'salary': 'sum'
+})
+department_budget.columns = ['Employee Count', 'Total Salary Budget']
+department_budget.sort_values('Total Salary Budget', ascending=False)
+            </pre>
+            
+            <h3>Work Mode Trends</h3>
+            <pre>
+# Calculate percentage of employees in each work mode
+work_mode_counts = merged_df['work_mode'].value_counts()
+work_mode_percentage = (work_mode_counts / work_mode_counts.sum() * 100).round(2)
+print(work_mode_percentage)
+            </pre>
+        </section>
+
+        <section>
+            <h2>Summary</h2>
+            <p>In this tutorial, we explored key data handling techniques for HR analytics:</p>
+            <ul>
+                <li><strong>Cleaning and standardizing HR datasets</strong> - We removed formatting characters from salary values and standardized work mode categories</li>
+                <li><strong>Merging data from multiple sources</strong> - We combined employee records with education information using common IDs</li>
+                <li><strong>Creating analytical summaries</strong> - We used groupby operations to analyze salary patterns across departments and work modes</li>
+                <li><strong>Resolving common HR data challenges</strong> - We demonstrated how to handle inconsistent text formatting and numeric values</li>
+            </ul>
+            
+            <p>You now have the skills to tackle common HR data preparation tasks and create clean, analysis-ready datasets. These fundamentals will help you build more reliable HR analytics and reports!</p>
+            
+            <div class="note">
+                <p><strong>Next Steps:</strong> Try applying these techniques to other HR metrics like employee retention, performance ratings, or training completion. Consider how you might use these data transformation skills to answer specific business questions in your organization.</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

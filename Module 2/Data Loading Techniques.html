@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Import Essentials: CSV, Excel, and APIs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #000;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+        code {
+            background-color: #f5f5f5;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .note {
+            background-color: #e9f7fb;
+            border-left: 4px solid #4caedb;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        .output {
+            background-color: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 0.5rem 1rem;
+            margin: 0.5rem 0 1rem 2rem;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+        }
+        .important {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 0.5rem 1rem;
+            margin: 1rem 0;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+        .step {
+            margin-bottom: 1.5rem;
+        }
+        .ui-element {
+            font-weight: bold;
+            color: #0066cc;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <h1>Data Import Essentials: CSV, Excel, and APIs</h1>
+    </header>
+
+    <main id="main-content" role="main">
+        <section>
+            <h2>Introduction</h2>
+            <p>Your team at EngageMetrics has just received datasets from 50 regional offices - some in CSV files, others in Excel spreadsheets, and the rest through an API endpoint. The leadership team needs insights by tomorrow. How do you efficiently import and clean this scattered data? Well, you're about to find out!</p>
+            
+            <h3>Learning Objectives</h3>
+            <p>By the end of this tutorial, you'll learn how to:</p>
+            <ul>
+                <li>Import data from CSV files using pandas</li>
+                <li>Load data from Excel files with proper formatting</li>
+                <li>Connect to and retrieve data from a REST API</li>
+                <li>Handle common data quality challenges</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>1. CSV Data Import</h2>
+            <p>Comma-Separated Values (CSV) files are one of the most common formats for storing tabular data. Let's explore how to import them using pandas.</p>
+            
+            <div class="step">
+                <h3>Importing the Pandas Library</h3>
+                <p>First, we need to import the pandas library:</p>
+                <pre>import pandas as pd</pre>
+                <p>Pandas is the most widely used Python library for data manipulation and analysis.</p>
+            </div>
+            
+            <div class="step">
+                <h3>Reading a CSV File</h3>
+                <p>Now let's import our employee data:</p>
+                <pre>
+# Import CSV with proper handling of missing values
+employee_df = pd.read_csv('employee_insights.csv', 
+                         na_values=['', 'NA', 'null'])
+                </pre>
+                <p>The <code>read_csv</code> function is designed specifically for CSV files. The <code>na_values</code> parameter tells pandas what values should be treated as missing data.</p>
+            </div>
+            
+            <div class="step">
+                <h3>Verifying the Import</h3>
+                <p>Always check your data after importing:</p>
+                <pre>
+# Check the data
+print("First few rows:")
+employee_df.head()
+
+print("\nMissing values:")
+employee_df.isnull().sum()
+                </pre>
+                <p>The <code>head()</code> method shows the first 5 rows of data. The <code>isnull().sum()</code> code checks for missing values in each column and returns the total count per column.</p>
+            </div>
+            
+            <div class="step">
+                <h3>Accessing Columns</h3>
+                <p>There are two main ways to access columns in a pandas DataFrame:</p>
+                <pre>
+# View a single column
+employee_df['employee_id']
+
+# View multiple columns at once
+employee_df[['employee_id', 'department']]
+                </pre>
+                <p>For a single column, use single brackets with the column name in quotes. For multiple columns, use double brackets and separate the column names with commas.</p>
+            </div>
+            
+            <div class="note">
+                <p><strong>Pro Tip:</strong> When working with CSV files, always check if you need to specify additional parameters like <code>sep</code> (separator), <code>header</code> (row number for column names), or <code>encoding</code> (character encoding).</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>2. Excel Data Import</h2>
+            <p>Excel files often contain formatted data across multiple sheets. Pandas makes it easy to import this data while preserving structure.</p>
+            
+            <div class="step">
+                <h3>Reading an Excel File</h3>
+                <p>Let's import our education data from an Excel file:</p>
+                <pre>
+# Load Excel file
+education_df = pd.read_excel('education_data.xlsx')
+
+# Quick data check
+print("Education data preview:")
+education_df.head()
+                </pre>
+                <p>The <code>read_excel</code> function is specifically designed for Excel files. It can handle .xlsx, .xls, and other Excel formats.</p>
+            </div>
+            
+            <div class="step">
+                <h3>Data Validation</h3>
+                <p>Let's verify our graduation years are valid:</p>
+                <pre>
+# Validate year format
+valid_years = education_df['graduation_year'].between(1960, 2023)
+print("Invalid years:", 
+      education_df[~valid_years]['graduation_year'].unique())
+                </pre>
+                <p>This code helps us check for data quality in our graduation years:</p>
+                <ol>
+                    <li>We create a filter called <code>valid_years</code> using the <code>between</code> function to check if each year falls between 1960 and 2023</li>
+                    <li>This produces a series of True/False values</li>
+                    <li>The <code>~</code> symbol means "not," so we're looking at years outside our valid range</li>
+                    <li>The <code>unique()</code> function ensures we see each problem year only once</li>
+                </ol>
+            </div>
+            
+            <div class="important">
+                <p><strong>Excel Import Options:</strong> The <code>read_excel</code> function has additional parameters that can be useful:</p>
+                <ul>
+                    <li><code>sheet_name</code>: Specify which sheet to import (by name or index)</li>
+                    <li><code>usecols</code>: Select only specific columns</li>
+                    <li><code>skiprows</code>: Skip a specified number of rows</li>
+                    <li><code>converters</code>: Apply functions to convert specific columns</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>3. API Data Import</h2>
+            <p>APIs (Application Programming Interfaces) allow computer programs to communicate and share information with each other.</p>
+            
+            <div class="step">
+                <h3>Making an API Request</h3>
+                <p>Let's retrieve data from the Wikipedia API:</p>
+                <pre>
+import requests
+
+url = "https://en.wikipedia.org/api/rest_v1/page/summary/Income_in_the_United_States"
+response = requests.get(url)
+
+if response.status_code == 200:
+    data = response.json()
+    print("Successfully retrieved:", data['title'])
+else:
+    print(f"Error: {response.status_code}")
+                </pre>
+                <p>This code:</p>
+                <ol>
+                    <li>Uses the <code>requests</code> library to make an HTTP request</li>
+                    <li>Sends a GET request to the Wikipedia API for information about income in the United States</li>
+                    <li>Checks if the request was successful (status code 200)</li>
+                    <li>If successful, converts the response to JSON format</li>
+                </ol>
+            </div>
+            
+            <div class="step">
+                <h3>Working with API Data</h3>
+                <p>Once we have the API response, we can extract specific information:</p>
+                <pre>
+# Extract and display specific information
+if response.status_code == 200:
+    # Get summary text
+    summary = data.get('extract', 'No summary available')
+    print("Summary excerpt:", summary[:150] + "...")
+    
+    # Get last updated timestamp
+    last_updated = data.get('timestamp')
+    print(f"Last updated: {last_updated}")
+                </pre>
+                <p>APIs typically return structured data (usually JSON) that can be navigated like a dictionary in Python.</p>
+            </div>
+            
+            <div class="note">
+                <p><strong>API Considerations:</strong></p>
+                <ul>
+                    <li>Some APIs require authentication (API keys or tokens)</li>
+                    <li>APIs may have rate limits (maximum number of requests in a time period)</li>
+                    <li>Structure and availability of data can change over time</li>
+                    <li>Always check documentation for the specific API you're using</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>4. Handling Common Data Quality Issues</h2>
+            <p>Regardless of the source, imported data often has quality issues that need to be addressed:</p>
+            
+            <div class="step">
+                <h3>Missing Values</h3>
+                <pre>
+# Check for missing values
+missing_values = employee_df.isnull().sum()
+print("Columns with missing values:")
+print(missing_values[missing_values > 0])
+
+# Handle missing values (example: fill with mean)
+if 'salary' in employee_df.columns:
+    mean_salary = employee_df['salary'].mean()
+    employee_df['salary'].fillna(mean_salary, inplace=True)
+                </pre>
+                <p>This code identifies columns with missing values and demonstrates one approach to handling them (filling with the mean value).</p>
+            </div>
+            
+            <div class="step">
+                <h3>Data Type Conversion</h3>
+                <pre>
+# Check data types
+print(employee_df.dtypes)
+
+# Convert hire_date to datetime
+if 'hire_date' in employee_df.columns:
+    employee_df['hire_date'] = pd.to_datetime(employee_df['hire_date'], errors='coerce')
+                </pre>
+                <p>The <code>to_datetime</code> function converts string date representations to proper datetime objects. The <code>errors='coerce'</code> parameter converts invalid dates to NaT (Not a Time) values instead of raising errors.</p>
+            </div>
+            
+            <div class="step">
+                <h3>Duplicate Entries</h3>
+                <pre>
+# Check for duplicate records
+duplicate_count = employee_df.duplicated().sum()
+print(f"Number of duplicate records: {duplicate_count}")
+
+# Remove duplicates if needed
+if duplicate_count > 0:
+    employee_df.drop_duplicates(inplace=True)
+                </pre>
+                <p>This code checks for and removes duplicate rows in the DataFrame.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Summary</h2>
+            <p>In this tutorial, we covered essential data importing skills:</p>
+            <ul>
+                <li>Using pandas to read and work with CSV files</li>
+                <li>Importing Excel files while maintaining their proper formatting</li>
+                <li>Making API requests to retrieve data from REST APIs</li>
+                <li>Identifying and addressing common data quality issues</li>
+            </ul>
+            
+            <p>You should now be equipped with the fundamental tools needed to import data from various sources into your Python environment. Remember these techniques as they form the foundation for any data analysis project!</p>
+            
+            <div class="note">
+                <p><strong>Next Steps:</strong> Try importing data from different sources and combining them into a single analysis. Practice handling various data quality issues that might arise during the import process.</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
